@@ -1,0 +1,628 @@
+/* ============================================ */
+/* COMPONENT STYLES */
+/* ============================================ */
+
+/* ============================================ */
+/* NAVBAR */
+/* ============================================ */
+
+.navbar {
+    background: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+    width: 100%;
+    max-height: 80px;
+}
+
+.navbar-content {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+}
+
+.navbar.dashboard-navbar .navbar-content {
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) minmax(auto, 600px) minmax(250px, 1fr);
+    gap: 24px;
+    align-items: center;
+}
+
+.navbar:not(.dashboard-navbar) .navbar-content {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+}
+
+.navbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.navbar-logo-icon {
+    width: 40px;
+    height: 40px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.navbar-logo-icon img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.navbar-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+/* Center links in regular navbar */
+.navbar:not(.dashboard-navbar) .navbar-links {
+    justify-content: center;
+}
+
+/* Center links in dashboard navbar */
+.navbar.dashboard-navbar .navbar-links {
+    justify-content: center;
+}
+
+.navbar-link {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s;
+    white-space: nowrap;
+}
+
+.navbar-link:hover {
+    color: var(--accent-color);
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-self: end;
+}
+
+.navbar-user-menu {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-self: end;
+}
+
+/* Usage Indicator - FIXED WIDTH to prevent layout shift */
+.navbar-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 150px;
+}
+
+.usage-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.usage-bar {
+    width: 100%;
+    height: 3px;
+    background: var(--bg-lighter);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.usage-fill {
+    height: 100%;
+    background: var(--accent-color);
+    transition: width 0.3s;
+}
+
+.navbar-mobile-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: background 0.2s ease;
+}
+
+.navbar-mobile-toggle:hover {
+    background: var(--bg-light);
+}
+
+.navbar-mobile-toggle i {
+    font-size: 24px;
+}
+
+/* ============================================ */
+/* NAVBAR MOBILE SIDEBAR (off-canvas) */
+/* ============================================ */
+
+.navbar-mobile-backdrop,
+.navbar-mobile-sidebar {
+    display: none;
+}
+
+@media (max-width: 968px) {
+    /* Both navbar variants' 3-column grid reserve a track per column even
+       when their children are hidden below, which strands the mobile toggle
+       in the middle column instead of the far right - collapse to a plain
+       row (logo + toggle), then push the toggle to the far right now that
+       only the logo and the toggle remain. */
+    .navbar.dashboard-navbar .navbar-content,
+    .navbar:not(.dashboard-navbar) .navbar-content {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .navbar-links,
+    .navbar-user-menu,
+    .navbar-actions,
+    .navbar-usage {
+        display: none;
+    }
+
+    .navbar-mobile-toggle {
+        display: flex;
+        margin-left: auto;
+    }
+
+    .navbar-mobile-backdrop {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 1001;
+    }
+
+    .navbar-mobile-backdrop.show {
+        display: block;
+    }
+
+    .navbar-mobile-sidebar {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        width: 300px;
+        max-width: 85vw;
+        background: var(--bg-white);
+        box-shadow: var(--shadow-xl);
+        z-index: 1002;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+    }
+
+    .navbar-mobile-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .navbar-mobile-sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 12px 14px 20px;
+        border-bottom: 1px solid var(--border-color);
+        flex-shrink: 0;
+    }
+
+    .navbar-mobile-sidebar-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .navbar-mobile-sidebar-user .dropdown-user-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .navbar-mobile-sidebar-user .dropdown-user-email {
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .navbar-mobile-sidebar-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .navbar-mobile-sidebar-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-md);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .navbar-mobile-sidebar-close:hover {
+        background: var(--bg-light);
+        color: var(--text-primary);
+    }
+
+    .navbar-mobile-sidebar-close i {
+        font-size: 20px;
+    }
+
+    .navbar-mobile-sidebar-links {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px;
+        overflow-y: auto;
+    }
+
+    .navbar-mobile-sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: var(--radius-sm);
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: background 0.15s ease;
+    }
+
+    .navbar-mobile-sidebar-link i {
+        font-size: 18px;
+        width: 20px;
+        color: var(--text-secondary);
+        flex-shrink: 0;
+    }
+
+    .navbar-mobile-sidebar-link:hover,
+    .navbar-mobile-sidebar-link.active {
+        background: var(--accent-light);
+        color: var(--accent-color);
+    }
+
+    .navbar-mobile-sidebar-link.active i,
+    .navbar-mobile-sidebar-link:hover i {
+        color: var(--accent-color);
+    }
+
+    .navbar-mobile-sidebar-link-primary {
+        background: var(--accent-color);
+        color: white;
+        justify-content: center;
+        font-weight: 600;
+    }
+
+    .navbar-mobile-sidebar-link-primary:hover {
+        background: var(--accent-hover);
+        color: white;
+    }
+
+    .navbar-mobile-sidebar-link-danger {
+        color: var(--error-color);
+    }
+
+    .navbar-mobile-sidebar-link-danger i {
+        color: var(--error-color);
+    }
+
+    .navbar-mobile-sidebar-link-danger:hover {
+        background: var(--error-bg);
+        color: var(--error-color);
+    }
+
+    .navbar-mobile-sidebar-link-danger:hover i {
+        color: var(--error-color);
+    }
+
+    .navbar-mobile-sidebar-divider {
+        height: 1px;
+        background: var(--border-light);
+        margin: 10px 4px;
+    }
+}
+
+/* ============================================ */
+/* FOOTER */
+/* ============================================ */
+
+.footer {
+    background: var(--text-primary);
+    color: white;
+    padding: 48px 24px 24px;
+    width: 100%;
+}
+
+.footer-content {
+    width: 100%;
+}
+
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.footer-description {
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.6;
+    max-width: 480px;
+}
+
+.footer-bottom {
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 576px) {
+    .footer {
+        padding: 40px 16px 20px;
+    }
+
+    .footer-description {
+        font-size: 14px;
+    }
+}
+
+/* ============================================ */
+/* CARDS */
+/* ============================================ */
+
+.card {
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    padding: var(--spacing-xl);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+    border-color: var(--accent-color);
+}
+
+.card-compact {
+    padding: var(--spacing-lg);
+}
+
+.card-header {
+    margin-bottom: var(--spacing-lg);
+}
+
+.card-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.card-description {
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+/* ============================================ */
+/* BADGES & TAGS */
+/* ============================================ */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 20px;
+    background: var(--accent-light);
+    color: var(--accent-color);
+}
+
+.badge-success {
+    background: #ECFDF5;
+    color: var(--success-color);
+}
+
+.badge-warning {
+    background: #FEF3C7;
+    color: var(--warning-color);
+}
+
+/* ============================================ */
+/* FEATURE CARDS */
+/* ============================================ */
+
+.feature-card {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+    border-color: var(--accent-color);
+}
+
+.feature-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--accent-light);
+    color: var(--accent-color);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+.feature-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.feature-description {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+/* ============================================ */
+/* PRICING CARDS */
+/* ============================================ */
+
+.pricing-card {
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.pricing-card.featured {
+    border-color: var(--accent-color);
+    box-shadow: var(--shadow-xl);
+    transform: scale(1.05);
+}
+
+.pricing-badge {
+    position: absolute;
+    top: -12px;
+    right: 24px;
+    background: var(--accent-color);
+    color: white;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pricing-plan-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    display: block;
+}
+
+.pricing-price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.pricing-currency {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.pricing-amount {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.pricing-period {
+    font-size: 16px;
+    color: var(--text-secondary);
+}
+
+.pricing-description {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.pricing-features {
+    list-style: none;
+    margin-bottom: 32px;
+    flex: 1;
+}
+
+.pricing-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+.pricing-feature-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--success-color);
+    flex-shrink: 0;
+}
+
+@media (max-width: 968px) {
+    .pricing-card.featured {
+        transform: scale(1);
+    }
+}

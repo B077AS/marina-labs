@@ -1,0 +1,107 @@
+/* ============================================ */
+/* CONVERT TO PDF PAGE STYLES */
+/* ============================================ */
+
+.convert-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+/* Dropzone Card */
+.convert-dropzone-card {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.convert-dropzone-card .upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 56px 40px;
+    text-align: center;
+    background: var(--bg-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.convert-dropzone-card .upload-area:hover,
+.convert-dropzone-card .upload-area.upload-area-active {
+    border-color: var(--accent-color);
+    background: var(--accent-light);
+}
+
+.convert-dropzone-card .upload-icon {
+    font-size: 48px;
+    line-height: 1;
+    display: block;
+    margin-bottom: 8px;
+    color: var(--color-pdf);
+}
+
+.convert-dropzone-card .upload-text {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.convert-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 0 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.convert-hint i {
+    font-size: 16px;
+    color: var(--color-pdf);
+}
+
+/* Supported Document Types */
+.convert-types-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.convert-type-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.convert-type-card i {
+    font-size: 22px;
+    color: var(--color-pdf);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .convert-container {
+        padding: 24px 16px;
+    }
+
+    .convert-types-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .convert-dropzone-card .upload-area {
+        padding: 40px 20px;
+    }
+}

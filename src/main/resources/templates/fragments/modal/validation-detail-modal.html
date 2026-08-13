@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Validation Detail Modal</title>
+</head>
+<body>
+<!-- ============================================ -->
+<!-- VALIDATION DETAIL MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="validationDetailModal">
+    <div id="validationDetailModal" class="validation-modal detail-modal">
+        <div class="validation-modal-content detail-modal-content">
+            <!-- Header - More Compact -->
+            <div class="validation-modal-header">
+                <div class="header-content">
+                    <div class="result-icon success-icon" id="detailResultIcon">
+                        <i class="mdi mdi-check-circle"></i>
+                    </div>
+                    <div class="header-text">
+                        <h2 class="validation-modal-title" id="detailModalTitle">Validation Report</h2>
+                        <p class="validation-modal-subtitle" id="detailModalSubtitle">Detailed validation results</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" onclick="closeValidationDetailModal()">
+                    <i class="mdi mdi-close"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="validation-modal-body">
+                <!-- Summary Section -->
+                <div class="detail-section">
+                    <h3 class="detail-section-title">
+                        <i class="mdi mdi-information-outline"></i>
+                        Document Information
+                    </h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Validation ID</span>
+                            <code class="detail-value" id="detailValidationId">-</code>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">File Name</span>
+                            <span class="detail-value" id="detailFileName">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">File Size</span>
+                            <span class="detail-value" id="detailFileSize">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Document Type</span>
+                            <span class="detail-value" id="detailDocType">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Document Profile</span>
+                            <span class="detail-value" id="detailDocProfile">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Validated At</span>
+                            <span class="detail-value" id="detailCreatedAt">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Summary -->
+                <div class="detail-section">
+                    <h3 class="detail-section-title">
+                        <i class="mdi mdi-chart-box-outline"></i>
+                        Validation Summary
+                    </h3>
+                    <div class="result-stats-grid">
+                        <div class="result-stat-card">
+                            <div class="result-stat-icon result-status-icon">
+                                <i class="mdi mdi-shield-check"></i>
+                            </div>
+                            <div class="result-stat-content">
+                                <div class="result-stat-label">Status</div>
+                                <div class="result-stat-value">
+                                    <span class="result-badge" id="detailResult">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="result-stat-card">
+                            <div class="result-stat-icon error-icon-stat">
+                                <i class="mdi mdi-alert-circle"></i>
+                            </div>
+                            <div class="result-stat-content">
+                                <div class="result-stat-label">Errors</div>
+                                <div class="result-stat-value error-stat" id="detailErrorCount">0</div>
+                            </div>
+                        </div>
+                        <div class="result-stat-card">
+                            <div class="result-stat-icon warning-icon-stat">
+                                <i class="mdi mdi-alert"></i>
+                            </div>
+                            <div class="result-stat-content">
+                                <div class="result-stat-label">Warnings</div>
+                                <div class="result-stat-value warning-stat" id="detailWarningCount">0</div>
+                            </div>
+                        </div>
+                        <div class="result-stat-card">
+                            <div class="result-stat-icon time-icon-stat">
+                                <i class="mdi mdi-clock-outline"></i>
+                            </div>
+                            <div class="result-stat-content">
+                                <div class="result-stat-label">Processing Time</div>
+                                <div class="result-stat-value" id="detailProcessingTime">0ms</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Errors Section -->
+                <div class="detail-section" id="errorsSection" style="display: none">
+                    <h3 class="detail-section-title error-title">
+                        <i class="mdi mdi-alert-circle"></i>
+                        Errors (<span id="errorsCount">0</span>)
+                    </h3>
+                    <div class="issues-list" id="errorsList">
+                        <!-- Errors will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Warnings Section -->
+                <div class="detail-section" id="warningsSection" style="display: none">
+                    <h3 class="detail-section-title warning-title">
+                        <i class="mdi mdi-alert"></i>
+                        Warnings (<span id="warningsCount">0</span>)
+                    </h3>
+                    <div class="issues-list" id="warningsList">
+                        <!-- Warnings will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div class="detail-section" id="successSection" style="display: none">
+                    <div class="success-message">
+                        <i class="mdi mdi-check-circle-outline"></i>
+                        <div>
+                            <h4>Document Valid</h4>
+                            <p>Your document passed all validation checks successfully.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="validation-modal-footer">
+                <button class="btn btn-secondary" onclick="closeValidationDetailModal()">Close</button>
+                <button class="btn btn-primary" onclick="downloadValidationReport()" id="downloadReportBtn">
+                    <i class="mdi mdi-download"></i>
+                    Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<!-- ============================================ -->
+<!-- VALIDATION DETAIL MODAL SCRIPT -->
+<!-- ============================================ -->
+<th:block th:fragment="validationDetailModalScript">
+    <script th:inline="javascript">
+        let currentValidationId = null;
+
+        function closeValidationDetailModal() {
+          const modal = document.getElementById("validationDetailModal");
+          if (modal) {
+            modal.style.display = "none";
+            currentValidationId = null;
+
+            // Reload page if this was a new validation
+            if (window.shouldReloadAfterModalClose) {
+              window.shouldReloadAfterModalClose = false;
+              window.location.reload();
+            }
+          }
+        }
+        function showValidationDetailModal(data) {
+          const modal = document.getElementById("validationDetailModal");
+          if (!modal) {
+            console.error("Validation detail modal not found");
+            return;
+          }
+
+          const validation = data.validation || data;
+          currentValidationId = validation.validationId;
+
+          // Update header based on result
+          const resultIcon = document.getElementById("detailResultIcon");
+          const modalTitle = document.getElementById("detailModalTitle");
+          const modalSubtitle = document.getElementById("detailModalSubtitle");
+
+          if (validation.result === "VALID") {
+            resultIcon.className = "result-icon success-icon";
+            resultIcon.innerHTML = '<i class="mdi mdi-check-circle"></i>';
+            modalTitle.textContent = "Validation Successful";
+            modalSubtitle.textContent = "Document passed all validation checks";
+          } else if (validation.result === "INVALID") {
+            resultIcon.className = "result-icon error-icon";
+            resultIcon.innerHTML = '<i class="mdi mdi-alert-circle"></i>';
+            modalTitle.textContent = "Validation Failed";
+            modalSubtitle.textContent = "Document has validation errors";
+          } else {
+            resultIcon.className = "result-icon warning-icon";
+            resultIcon.innerHTML = '<i class="mdi mdi-alert"></i>';
+            modalTitle.textContent = "Validation Error";
+            modalSubtitle.textContent = "An error occurred during validation";
+          }
+
+          // Update document information
+          document.getElementById("detailValidationId").textContent = validation.validationId || "-";
+          document.getElementById("detailFileName").textContent = validation.fileName || "-";
+          document.getElementById("detailFileSize").textContent = validation.fileSizeFormatted || "-";
+          document.getElementById("detailDocType").textContent = validation.documentType || "Unknown";
+          document.getElementById("detailDocProfile").textContent = validation.documentProfile || "Unknown";
+          document.getElementById("detailCreatedAt").textContent = validation.createdAtFormatted || "-";
+
+          // Update result badge
+          const resultBadge = document.getElementById("detailResult");
+          resultBadge.className = "result-badge " + (validation.result || "unknown").toLowerCase();
+          resultBadge.textContent = validation.result || "UNKNOWN";
+
+          // Update counts
+          document.getElementById("detailErrorCount").textContent = validation.errorCount || 0;
+          document.getElementById("detailWarningCount").textContent = validation.warningCount || 0;
+          document.getElementById("detailProcessingTime").textContent = (validation.processingTimeMs || 0) + "ms";
+
+          // Handle errors section
+          const errorsSection = document.getElementById("errorsSection");
+          const errorsList = document.getElementById("errorsList");
+          const errorsCount = document.getElementById("errorsCount");
+
+          if (validation.hasErrors && validation.errors && validation.errors.length > 0) {
+            errorsSection.style.display = "block";
+            errorsCount.textContent = validation.errors.length;
+            errorsList.innerHTML = validation.errors.map((error) => createIssueCard(error, "error")).join("");
+          } else {
+            errorsSection.style.display = "none";
+          }
+
+          // Handle warnings section
+          const warningsSection = document.getElementById("warningsSection");
+          const warningsList = document.getElementById("warningsList");
+          const warningsCount = document.getElementById("warningsCount");
+
+          if (validation.hasWarnings && validation.warnings && validation.warnings.length > 0) {
+            warningsSection.style.display = "block";
+            warningsCount.textContent = validation.warnings.length;
+            warningsList.innerHTML = validation.warnings.map((warning) => createIssueCard(warning, "warning")).join("");
+          } else {
+            warningsSection.style.display = "none";
+          }
+
+          // Handle success section
+          const successSection = document.getElementById("successSection");
+          if (validation.isValid && !validation.hasErrors && !validation.hasWarnings) {
+            successSection.style.display = "block";
+          } else {
+            successSection.style.display = "none";
+          }
+
+          // Show modal
+          modal.style.display = "flex";
+        }
+
+        function createIssueCard(issue, type) {
+          const iconClass = type === "error" ? "mdi-alert-circle" : "mdi-alert";
+          const typeClass = type === "error" ? "issue-error" : "issue-warning";
+
+          return `
+                <div class="issue-card ${typeClass}">
+                    <div class="issue-icon">
+                        <i class="mdi ${iconClass}"></i>
+                    </div>
+                    <div class="issue-content">
+                        <div class="issue-header">
+                            <span class="issue-severity">${issue.severity || type.toUpperCase()}</span>
+                            ${issue.ruleId ? `<code class="issue-rule">${issue.ruleId}</code>` : ""}
+                        </div>
+                        <div class="issue-message">${escapeHtml(issue.message || "No message available")}</div>
+                        ${issue.location ? `<div class="issue-location"><i class="mdi mdi-map-marker"></i> ${escapeHtml(issue.location)}</div>` : ""}
+                        ${issue.test ? `<div class="issue-test"><strong>Test:</strong> ${escapeHtml(issue.test)}</div>` : ""}
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+          const div = document.createElement("div");
+          div.textContent = text;
+          return div.innerHTML;
+        }
+
+        function downloadValidationReport() {
+          if (!currentValidationId) {
+            alert("No validation selected");
+            return;
+          }
+          // Implement download functionality - could generate PDF or download XML report
+          window.location.href = `/dashboard/validations/${currentValidationId}/report`;
+        }
+
+        // View details from table row
+        document.addEventListener("DOMContentLoaded", function () {
+          // Handle view details buttons in validation table
+          document.querySelectorAll(".view-details-btn").forEach((btn) => {
+            btn.addEventListener("click", async function (e) {
+              e.preventDefault();
+              const validationId = this.getAttribute("data-validation-id");
+              await loadValidationDetail(validationId);
+            });
+          });
+        });
+
+        async function loadValidationDetail(validationId) {
+          try {
+            const response = await fetch(`/dashboard/validations/${validationId}`);
+            if (!response.ok) {
+              throw new Error("Failed to load validation details");
+            }
+            const data = await response.json();
+            showValidationDetailModal(data);
+          } catch (error) {
+            console.error("Error loading validation details:", error);
+            alert("Failed to load validation details. Please try again.");
+          }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById("validationDetailModal")?.addEventListener("click", function (e) {
+          if (e.target === this) {
+            closeValidationDetailModal();
+          }
+        });
+    </script>
+</th:block>
+</body>
+</html>

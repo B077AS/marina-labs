@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <title>Bulk Validation Result Modal</title>
+  </head>
+  <body>
+    <!-- ============================================ -->
+    <!-- BULK VALIDATION RESULT MODAL -->
+    <!-- ============================================ -->
+    <th:block th:fragment="bulkValidationModal">
+      <div id="bulkValidationModal" class="validation-modal bulk-modal">
+        <div class="validation-modal-content bulk-modal-content">
+          <!-- Header -->
+          <div class="validation-modal-header">
+            <div class="result-icon success-icon" id="bulkResultIcon">
+              <i class="mdi mdi-file-check-outline"></i>
+            </div>
+            <h2 class="validation-modal-title" id="bulkModalTitle">Bulk Validation Complete</h2>
+            <p class="validation-modal-subtitle" id="bulkModalSubtitle">Processing summary</p>
+            <button class="modal-close-btn" onclick="closeBulkValidationModal()">
+              <i class="mdi mdi-close"></i>
+            </button>
+          </div>
+
+          <!-- Body -->
+          <div class="validation-modal-body">
+            <!-- Summary Stats -->
+            <div class="bulk-stats-grid">
+              <div class="bulk-stat-card">
+                <div class="bulk-stat-icon total-icon">
+                  <i class="mdi mdi-file-multiple"></i>
+                </div>
+                <div class="bulk-stat-content">
+                  <div class="bulk-stat-value" id="bulkTotalFiles">0</div>
+                  <div class="bulk-stat-label">Total Files</div>
+                </div>
+              </div>
+
+              <div class="bulk-stat-card">
+                <div class="bulk-stat-icon valid-icon">
+                  <i class="mdi mdi-check-circle"></i>
+                </div>
+                <div class="bulk-stat-content">
+                  <div class="bulk-stat-value valid-stat" id="bulkValidFiles">0</div>
+                  <div class="bulk-stat-label">Valid</div>
+                </div>
+              </div>
+
+              <div class="bulk-stat-card">
+                <div class="bulk-stat-icon invalid-icon">
+                  <i class="mdi mdi-alert-circle"></i>
+                </div>
+                <div class="bulk-stat-content">
+                  <div class="bulk-stat-value invalid-stat" id="bulkInvalidFiles">0</div>
+                  <div class="bulk-stat-label">Invalid</div>
+                </div>
+              </div>
+
+              <div class="bulk-stat-card">
+                <div class="bulk-stat-icon skipped-icon">
+                  <i class="mdi mdi-minus-circle"></i>
+                </div>
+                <div class="bulk-stat-content">
+                  <div class="bulk-stat-value skipped-stat" id="bulkSkippedFiles">0</div>
+                  <div class="bulk-stat-label">Skipped</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Processing Info -->
+            <div class="bulk-info-section">
+              <div class="bulk-info-item">
+                <i class="mdi mdi-clock-outline"></i>
+                <span>Processing time: <strong id="bulkProcessingTime">0ms</strong></span>
+              </div>
+              <div class="bulk-info-item">
+                <i class="mdi mdi-speedometer"></i>
+                <span>Average per file: <strong id="bulkAvgTime">0ms</strong></span>
+              </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="bulk-cta">
+              <div class="bulk-cta-icon">
+                <i class="mdi mdi-table-eye"></i>
+              </div>
+              <div class="bulk-cta-content">
+                <h3>View Detailed Results</h3>
+                <p>Visit the validations page to see detailed information about each file, including errors, warnings, and validation logs.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="validation-modal-footer">
+            <button class="btn btn-secondary" onclick="closeBulkValidationModal()">Close</button>
+            <button class="btn btn-primary" onclick="navigateToValidations()">
+              <i class="mdi mdi-table"></i>
+              View All Validations
+            </button>
+          </div>
+        </div>
+      </div>
+    </th:block>
+
+    <!-- ============================================ -->
+    <!-- BULK VALIDATION MODAL SCRIPT -->
+    <!-- ============================================ -->
+    <th:block th:fragment="bulkValidationModalScript">
+      <script th:inline="javascript">
+        function closeBulkValidationModal() {
+          const modal = document.getElementById("bulkValidationModal");
+          if (modal) {
+            modal.style.display = "none";
+
+            // Reload page if this was a new validation
+            if (window.shouldReloadAfterModalClose) {
+              window.shouldReloadAfterModalClose = false;
+              window.location.reload();
+            }
+          }
+        }
+
+        function showBulkValidationModal(data) {
+          const modal = document.getElementById("bulkValidationModal");
+          if (!modal) {
+            console.error("Bulk validation modal not found");
+            return;
+          }
+
+          const result = data.result || data;
+
+          // Update header based on overall success
+          const resultIcon = document.getElementById("bulkResultIcon");
+          const modalTitle = document.getElementById("bulkModalTitle");
+          const modalSubtitle = document.getElementById("bulkModalSubtitle");
+
+          const successRate = result.totalFiles > 0 ? Math.round((result.validFiles / result.totalFiles) * 100) : 0;
+
+          if (successRate === 100) {
+            resultIcon.className = "result-icon success-icon";
+            resultIcon.innerHTML = '<i class="mdi mdi-check-all"></i>';
+            modalTitle.textContent = "All Files Valid!";
+            modalSubtitle.textContent = "Every document passed validation";
+          } else if (successRate >= 50) {
+            resultIcon.className = "result-icon success-icon";
+            resultIcon.innerHTML = '<i class="mdi mdi-file-check-outline"></i>';
+            modalTitle.textContent = "Bulk Validation Complete";
+            modalSubtitle.textContent = `${successRate}% success rate`;
+          } else if (successRate > 0) {
+            resultIcon.className = "result-icon warning-icon";
+            resultIcon.innerHTML = '<i class="mdi mdi-alert"></i>';
+            modalTitle.textContent = "Validation Completed with Issues";
+            modalSubtitle.textContent = `${successRate}% success rate`;
+          } else {
+            resultIcon.className = "result-icon error-icon";
+            resultIcon.innerHTML = '<i class="mdi mdi-alert-circle"></i>';
+            modalTitle.textContent = "No Valid Files";
+            modalSubtitle.textContent = "All documents failed validation";
+          }
+
+          // Update statistics
+          document.getElementById("bulkTotalFiles").textContent = result.totalFiles || 0;
+          document.getElementById("bulkValidFiles").textContent = result.validFiles || 0;
+          document.getElementById("bulkInvalidFiles").textContent = result.invalidFiles || 0;
+          document.getElementById("bulkSkippedFiles").textContent = result.skippedFiles || 0;
+
+          // Update processing times
+          const totalTime = result.totalProcessingTimeMs || 0;
+          const processedFiles = result.processedFiles || result.totalFiles || 1;
+          const avgTime = Math.round(totalTime / processedFiles);
+
+          document.getElementById("bulkProcessingTime").textContent = formatTime(totalTime);
+          document.getElementById("bulkAvgTime").textContent = formatTime(avgTime);
+
+          // Show modal
+          modal.style.display = "flex";
+        }
+
+        function formatTime(ms) {
+          if (ms < 1000) {
+            return ms + "ms";
+          } else if (ms < 60000) {
+            return (ms / 1000).toFixed(1) + "s";
+          } else {
+            const minutes = Math.floor(ms / 60000);
+            const seconds = Math.round((ms % 60000) / 1000);
+            return `${minutes}m ${seconds}s`;
+          }
+        }
+
+        function navigateToValidations() {
+          window.location.href = "/dashboard/validations";
+        }
+
+        // Close modal when clicking outside
+        document.getElementById("bulkValidationModal")?.addEventListener("click", function (e) {
+          if (e.target === this) {
+            closeBulkValidationModal();
+          }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            closeBulkValidationModal();
+          }
+        });
+      </script>
+    </th:block>
+  </body>
+</html>

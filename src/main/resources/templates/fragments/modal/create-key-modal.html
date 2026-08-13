@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Create Key Modal</title>
+</head>
+<body>
+<!-- ============================================ -->
+<!-- CREATE KEY MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="createKeyModal">
+    <div id="createKeyModal" class="modal">
+        <div class="modal-content create-key-modal-content">
+            <!-- Header -->
+            <div class="modal-header">
+                <div class="header-content">
+                    <div class="result-icon warning-icon">
+                        <i class="mdi mdi-key-plus"></i>
+                    </div>
+                    <div class="header-text">
+                        <h2 class="modal-title" id="createKeyTitle">Create API Key</h2>
+                        <p class="modal-subtitle" id="createKeySubtitle">Generate a new API key for programmatic access</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" onclick="closeCreateKeyModal()">
+                    <i class="mdi mdi-close"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+                <form id="createKeyForm" onsubmit="handleCreateKey(event)">
+                    <!-- Key Type Display -->
+                    <div class="form-group">
+                        <div class="key-type-display" id="keyTypeDisplay">
+                            <div class="key-type-header">
+                                <i class="mdi mdi-tools key-type-icon service-icon"></i>
+                                <div class="key-type-info">
+                                    <span class="key-type-name">Service Key</span>
+                                    <p class="key-type-description">
+                                        Access to <code>/api/service/**</code> endpoints
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Name -->
+                    <div class="form-group">
+                        <label for="keyName" class="form-label">
+                            Key Name <span class="required">*</span>
+                        </label>
+                        <input
+                                type="text"
+                                id="keyName"
+                                name="keyName"
+                                class="form-input"
+                                placeholder="e.g., Production ERP, Testing Environment"
+                                required
+                                maxlength="100"
+                        />
+                        <p class="form-help">
+                            <i class="mdi mdi-information-outline"></i>
+                            Give this key a descriptive name to identify its purpose
+                        </p>
+                    </div>
+
+                    <!-- Security Warning -->
+                    <div class="security-warning">
+                        <div class="warning-icon-solid">
+                            <i class="mdi mdi-shield-alert"></i>
+                        </div>
+                        <div class="warning-content">
+                            <strong>Important Security Notice</strong>
+                            <ul>
+                                <li>API key shown <strong>only once</strong> after creation</li>
+                                <li>Store it securely - cannot be retrieved later</li>
+                                <li>Never commit keys to version control</li>
+                                <li>Revoke immediately if compromised</li>
+                            </ul>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeCreateKeyModal()">Cancel</button>
+                <button type="submit" form="createKeyForm" class="btn btn-primary">
+                    <i class="mdi mdi-key-plus"></i>
+                    Create API Key
+                </button>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<!-- ============================================ -->
+<!-- CREATE KEY MODAL SCRIPT -->
+<!-- ============================================ -->
+<th:block th:fragment="createKeyModalScript">
+    <script th:inline="javascript">
+        function showCreateKeyModal() {
+          const modal = document.getElementById('createKeyModal');
+
+          // Check if user has reached the limit
+          if (serviceKeysCount >= maxServiceKeys) {
+            alert(`You have reached the maximum number of service keys (${maxServiceKeys}). Please revoke an existing key first.`);
+            return;
+          }
+
+          // Clear form
+          document.getElementById('createKeyForm').reset();
+
+          modal.style.display = 'flex';
+        }
+
+        function closeCreateKeyModal() {
+          const modal = document.getElementById('createKeyModal');
+          modal.style.display = 'none';
+        }
+
+        async function handleCreateKey(event) {
+          event.preventDefault();
+
+          const keyName = document.getElementById('keyName').value.trim();
+
+          if (!keyName) {
+            alert('Please enter a key name');
+            return;
+          }
+
+          const loadingOverlay = showLoadingOverlay('Creating API key...');
+
+          try {
+            const endpoint = '/api/keys/service';
+
+            const headers = {
+              'Content-Type': 'application/json'
+            };
+            if (csrfToken && csrfHeader) {
+              headers[csrfHeader] = csrfToken;
+            }
+
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              headers: headers,
+              body: JSON.stringify({ keyName: keyName })
+            });
+
+            const data = await response.json();
+
+            hideLoadingOverlay(loadingOverlay);
+
+            if (!response.ok) {
+              alert(data.message || 'Failed to create API key');
+              return;
+            }
+
+            // Close create modal
+            closeCreateKeyModal();
+
+            // Show key created modal with the actual key
+            showKeyCreatedModal(data);
+
+          } catch (error) {
+            hideLoadingOverlay(loadingOverlay);
+            console.error('Error creating API key:', error);
+            alert('Failed to create API key. Please try again.');
+          }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('createKeyModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeCreateKeyModal();
+          }
+        });
+    </script>
+</th:block>
+</body>
+</html>

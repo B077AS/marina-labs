@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="navbar" class="navbar-wrapper">
+    <!-- Logout is a state-changing action - POST + CSRF, not a plain link -->
+    <form id="logoutForm" th:action="@{/logout}" method="post" style="display:none;">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    </form>
+    <nav class="navbar dashboard-navbar">
+        <div class="navbar-content">
+            <!-- Logo -->
+            <a th:href="@{/dashboard}" class="navbar-logo">
+                <div class="navbar-logo-icon">
+                    <img th:src="@{/favicon.svg}" alt="MarinaLabs Logo" />
+                </div>
+                <span>MarinaLabs</span>
+            </a>
+
+            <!-- Dashboard Navigation Links -->
+            <div class="navbar-links">
+                <a th:href="@{/dashboard}" class="navbar-link" th:classappend="${currentPath == '/dashboard'} ? 'active' : ''">
+                    <i class="mdi mdi-view-dashboard"></i>
+                    Dashboard
+                </a>
+                <a th:href="@{/dashboard/validations}" class="navbar-link" th:classappend="${#strings.startsWith(currentPath, '/dashboard/validations')} ? 'active' : ''">
+                    <i class="mdi mdi-file-check"></i>
+                    Validations
+                </a>
+                <a th:href="@{/dashboard/convert}" class="navbar-link" th:classappend="${#strings.startsWith(currentPath, '/dashboard/convert')} ? 'active' : ''">
+                    <i class="mdi mdi-file-pdf-box"></i>
+                    Convert
+                </a>
+                <a th:href="@{/dashboard/api-keys}" class="navbar-link" th:classappend="${#strings.startsWith(currentPath, '/dashboard/api-keys')} ? 'active' : ''">
+                    <i class="mdi mdi-key"></i>
+                    API Keys
+                </a>
+                <a th:href="@{/docs}" class="navbar-link" target="_blank">
+                    <i class="mdi mdi-book-open-variant"></i>
+                    Docs
+                </a>
+            </div>
+
+            <!-- User Menu -->
+            <div class="navbar-user-menu">
+                <!-- Usage Indicator - validations counter, shown only on the Validations tab -->
+                <div class="navbar-usage" th:if="${usage != null and #strings.startsWith(currentPath, '/dashboard/validations')}">
+                    <span class="usage-text" th:if="${usage.unlimited}">Unlimited</span>
+                    <span class="usage-text" th:unless="${usage.unlimited}"
+                          th:text="${usage.validationsUsed} + '/' + ${usage.validationsLimit}">50/100</span>
+
+                    <div class="usage-bar" th:unless="${usage.unlimited}">
+                        <div class="usage-fill"
+                             th:style="'width: ' + ${usage.validationsLimit > 0 ? (usage.validationsUsed * 100.0 / usage.validationsLimit) : 0} + '%'"></div>
+                    </div>
+                </div>
+
+                <!-- Usage Indicator - conversions counter, shown only on the Convert tab -->
+                <div class="navbar-usage" th:if="${usage != null and #strings.startsWith(currentPath, '/dashboard/convert')}">
+                    <span class="usage-text" th:if="${usage.unlimited}">Unlimited</span>
+                    <span class="usage-text" th:unless="${usage.unlimited}"
+                          th:text="${usage.conversionsUsed} + '/' + ${usage.conversionsLimit}">50/100</span>
+
+                    <div class="usage-bar" th:unless="${usage.unlimited}">
+                        <div class="usage-fill"
+                             th:style="'width: ' + ${usage.conversionsLimit > 0 ? (usage.conversionsUsed * 100.0 / usage.conversionsLimit) : 0} + '%'"></div>
+                    </div>
+                </div>
+
+                <!-- User Dropdown -->
+                <div class="navbar-user-dropdown">
+                    <button class="user-dropdown-trigger" id="userMenuButton">
+                        <div class="user-avatar" th:text="${#strings.toUpperCase(#strings.substring(user.username, 0, 1))}">M</div>
+                        <i class="mdi mdi-chevron-down"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div class="user-dropdown-menu" id="userDropdownMenu">
+                        <div class="dropdown-header">
+                            <div class="dropdown-user-info">
+                                <div class="dropdown-user-name" th:text="${user.username}">username</div>
+                                <div class="dropdown-user-email" th:text="${user.email}">user@example.com</div>
+                            </div>
+                            <span class="dropdown-plan-badge badge-paid" th:if="${user.role.name() == 'SUPER_ADMIN'}">
+                                Admin
+                            </span>
+                        </div>
+
+                        <div class="dropdown-divider"></div>
+
+                        <a href="javascript:void(0)" class="dropdown-item" onclick="document.getElementById('userDropdownMenu').classList.remove('show'); showSettingsModal();">
+                            <i class="mdi mdi-cog"></i>
+                            Settings
+                        </a>
+
+                        <div class="dropdown-divider"></div>
+
+                        <a href="javascript:void(0)" onclick="document.getElementById('logoutForm').submit()" class="dropdown-item dropdown-item-danger">
+                            <i class="mdi mdi-logout"></i>
+                            Sign Out
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Toggle - opens the off-canvas sidebar below -->
+            <button class="navbar-mobile-toggle" id="mobileMenuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navbarMobileSidebar">
+                <i class="mdi mdi-menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Sidebar (off-canvas, outside .navbar so its own backdrop-filter
+         doesn't become the containing block for this fixed-position panel) -->
+    <div class="navbar-mobile-backdrop" id="navbarMobileBackdrop"></div>
+    <aside class="navbar-mobile-sidebar" id="navbarMobileSidebar">
+        <div class="navbar-mobile-sidebar-header">
+            <div class="navbar-mobile-sidebar-user">
+                <div class="user-avatar" th:text="${#strings.toUpperCase(#strings.substring(user.username, 0, 1))}">M</div>
+                <div>
+                    <div class="dropdown-user-name" th:text="${user.username}">username</div>
+                    <div class="dropdown-user-email" th:text="${user.email}">user@example.com</div>
+                </div>
+            </div>
+            <button class="navbar-mobile-sidebar-close" id="navbarMobileSidebarClose" aria-label="Close menu">
+                <i class="mdi mdi-close"></i>
+            </button>
+        </div>
+
+        <nav class="navbar-mobile-sidebar-links">
+            <a th:href="@{/dashboard}" class="navbar-mobile-sidebar-link" th:classappend="${currentPath == '/dashboard'} ? 'active' : ''">
+                <i class="mdi mdi-view-dashboard"></i> Dashboard
+            </a>
+            <a th:href="@{/dashboard/validations}" class="navbar-mobile-sidebar-link" th:classappend="${#strings.startsWith(currentPath, '/dashboard/validations')} ? 'active' : ''">
+                <i class="mdi mdi-file-check"></i> Validations
+            </a>
+            <a th:href="@{/dashboard/convert}" class="navbar-mobile-sidebar-link" th:classappend="${#strings.startsWith(currentPath, '/dashboard/convert')} ? 'active' : ''">
+                <i class="mdi mdi-file-pdf-box"></i> Convert
+            </a>
+            <a th:href="@{/dashboard/api-keys}" class="navbar-mobile-sidebar-link" th:classappend="${#strings.startsWith(currentPath, '/dashboard/api-keys')} ? 'active' : ''">
+                <i class="mdi mdi-key"></i> API Keys
+            </a>
+            <a th:href="@{/docs}" class="navbar-mobile-sidebar-link" target="_blank">
+                <i class="mdi mdi-book-open-variant"></i> Docs
+            </a>
+
+            <div class="navbar-mobile-sidebar-divider"></div>
+
+            <a href="javascript:void(0)" class="navbar-mobile-sidebar-link" onclick="closeMobileSidebar(); showSettingsModal();">
+                <i class="mdi mdi-cog"></i> Settings
+            </a>
+            <a href="javascript:void(0)" onclick="document.getElementById('logoutForm').submit()" class="navbar-mobile-sidebar-link navbar-mobile-sidebar-link-danger">
+                <i class="mdi mdi-logout"></i> Sign Out
+            </a>
+        </nav>
+    </aside>
+</div>
+</body>
+</html>

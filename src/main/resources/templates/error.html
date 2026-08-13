@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - MarinaLabs</title>
+    <!--  <link rel="stylesheet" href="https://cdn.materialdesignicons.com/7.4.47/css/materialdesignicons.min.css"> -->
+    <link rel="stylesheet" th:href="@{/css/icons.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}" />
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <style>
+        body {
+            background: linear-gradient(180deg, var(--bg-white) 0%, var(--bg-light) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .error-container {
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .error-icon {
+            font-size: 120px;
+            color: var(--accent-color);
+            margin-bottom: 24px;
+            opacity: 0.9;
+        }
+
+        .error-code {
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .error-title {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .error-description {
+            font-size: 18px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .error-icon {
+                font-size: 80px;
+            }
+
+            .error-code {
+                font-size: 56px;
+            }
+
+            .error-title {
+                font-size: 24px;
+            }
+
+            .error-description {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="error-container">
+    <i class="mdi mdi-alert-circle-outline error-icon"></i>
+    <h1 class="error-code">404</h1>
+    <h2 class="error-title">Page Not Found</h2>
+    <p class="error-description">
+        The page you're looking for doesn't exist or has been moved.
+    </p>
+    <a th:href="@{/}" href="/" class="btn btn-primary">
+        <i class="mdi mdi-home"></i>
+        Back to Home
+    </a>
+</div>
+</body>
+</html>

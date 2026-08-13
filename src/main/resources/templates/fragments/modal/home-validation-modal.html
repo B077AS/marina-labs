@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Validation Modals</title>
+</head>
+<body>
+<!-- ============================================ -->
+<!-- ANONYMOUS RESULT MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="anonymousResultModal">
+  <div id="anonymousResultModal" class="validation-modal">
+    <div class="validation-modal-content">
+      <!-- Header -->
+      <div class="validation-modal-header">
+        <button class="modal-close-btn" aria-label="Close modal">
+          <i class="mdi mdi-close"></i>
+        </button>
+        <div class="header-content">
+          <div class="result-icon success-icon">
+            <i class="mdi mdi-check-circle"></i>
+          </div>
+          <div class="header-text">
+            <h2 class="validation-modal-title">Validation Results</h2>
+            <p class="validation-modal-subtitle">Quick validation completed</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="validation-modal-body">
+        <!-- Result Summary -->
+        <div class="result-summary">
+          <div class="result-item">
+            <span class="result-label">File Name</span>
+            <span class="result-value" data-field="fileName">-</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Document Type</span>
+            <span class="result-value" data-field="documentType">-</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Document Profile</span>
+            <span class="result-value" data-field="documentProfile">-</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Result</span>
+            <span class="result-badge" data-field="result">-</span>
+          </div>
+        </div>
+
+        <!-- Issues Summary -->
+        <div class="issues-summary">
+          <div class="issue-stat">
+            <div class="issue-count error-count" data-field="errorCount">0</div>
+            <div class="issue-label">Errors</div>
+          </div>
+          <div class="issue-stat">
+            <div class="issue-count warning-count" data-field="warningCount">0</div>
+            <div class="issue-label">Warnings</div>
+          </div>
+          <div class="issue-stat">
+            <div class="issue-count info-count" data-field="processingTime">0ms</div>
+            <div class="issue-label">Processing Time</div>
+          </div>
+        </div>
+
+        <!-- Upgrade CTA -->
+        <div class="upgrade-cta">
+          <div class="upgrade-icon">
+            <i class="mdi mdi-lock-open-outline"></i>
+          </div>
+          <div>
+            <h3>Unlock detailed validation reports</h3>
+            <p>Sign up for a free account to get full validation history, detailed error reports, and more!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="validation-modal-footer">
+        <button class="btn btn-secondary close-modal-btn">Close</button>
+        <a th:href="@{/register}" class="btn btn-primary">Sign Up Free</a>
+      </div>
+    </div>
+  </div>
+</th:block>
+
+<!-- ============================================ -->
+<!-- RATE LIMIT MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="rateLimitModal">
+  <div id="rateLimitModal" class="validation-modal rate-limit-modal">
+    <div class="validation-modal-content">
+      <!-- Header -->
+      <div class="validation-modal-header">
+        <button class="modal-close-btn" aria-label="Close modal">
+          <i class="mdi mdi-close"></i>
+        </button>
+        <div class="header-content">
+          <div class="result-icon limit-icon">
+            <i class="mdi mdi-clock-alert"></i>
+          </div>
+          <div class="header-text">
+            <h2 class="validation-modal-title">Daily Limit Reached</h2>
+            <p class="validation-modal-subtitle">You've used all your free validations for today</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="validation-modal-body">
+        <div class="limit-info">
+          <p class="limit-message">You have reached the daily limit of 5 validations.</p>
+        </div>
+
+        <!-- Benefits of Signing Up -->
+        <div style="margin-bottom: 24px">
+          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; text-align: center">Get More with a Free Account</h3>
+          <div class="benefits-grid">
+            <div class="benefit-card">
+              <i class="mdi mdi-check-all"></i>
+              <h4>50 Validations/Month</h4>
+              <p>10x more validations than anonymous users</p>
+            </div>
+            <div class="benefit-card">
+              <i class="mdi mdi-history"></i>
+              <h4>Full History</h4>
+              <p>Access all your past validations anytime</p>
+            </div>
+            <div class="benefit-card">
+              <i class="mdi mdi-file-document-multiple"></i>
+              <h4>Detailed Reports</h4>
+              <p>Get complete validation reports with fixes</p>
+            </div>
+            <div class="benefit-card">
+              <i class="mdi mdi-api"></i>
+              <h4>API Access</h4>
+              <p>Integrate validation into your workflow</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="validation-modal-footer">
+        <button class="btn btn-secondary close-modal-btn">Close</button>
+        <a th:href="@{/register}" class="btn btn-primary">Sign Up Free</a>
+      </div>
+    </div>
+  </div>
+</th:block>
+
+<!-- ============================================ -->
+<!-- AUTHENTICATED RESULT MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="authenticatedResultModal">
+  <div id="authenticatedResultModal" class="validation-modal">
+    <div class="validation-modal-content">
+      <!-- Header -->
+      <div class="validation-modal-header">
+        <button class="modal-close-btn" aria-label="Close modal">
+          <i class="mdi mdi-close"></i>
+        </button>
+        <div class="header-content">
+          <div class="result-icon success-icon">
+            <i class="mdi mdi-check-circle"></i>
+          </div>
+          <div class="header-text">
+            <h2 class="validation-modal-title">Validation Complete</h2>
+            <p class="validation-modal-subtitle">Your document has been validated</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="validation-modal-body">
+        <!-- Result Summary -->
+        <div class="result-summary">
+          <div class="result-item">
+            <span class="result-label">File Name</span>
+            <span class="result-value" data-field="fileName">-</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Document Type</span>
+            <span class="result-value" data-field="documentType">-</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Document Profile</span>
+            <span class="result-value" data-field="documentProfile">-</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Result</span>
+            <span class="result-badge" data-field="result">-</span>
+          </div>
+        </div>
+
+        <!-- Issues Summary -->
+        <div class="issues-summary">
+          <div class="issue-stat">
+            <div class="issue-count error-count" data-field="errorCount">0</div>
+            <div class="issue-label">Errors</div>
+          </div>
+          <div class="issue-stat">
+            <div class="issue-count warning-count" data-field="warningCount">0</div>
+            <div class="issue-label">Warnings</div>
+          </div>
+          <div class="issue-stat">
+            <div class="issue-count info-count" data-field="processingTime">0ms</div>
+            <div class="issue-label">Processing Time</div>
+          </div>
+        </div>
+
+        <!-- Quick Action Info -->
+        <div class="quick-action-info">
+          <div class="info-icon">
+            <i class="mdi mdi-information-outline"></i>
+          </div>
+          <div>
+            <h3>View Full Details</h3>
+            <p>See the complete validation report with detailed error messages in your dashboard.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="validation-modal-footer">
+        <button class="btn btn-secondary close-modal-btn">Close</button>
+        <a href="#" class="btn btn-primary view-details-btn">View Full Report</a>
+      </div>
+    </div>
+  </div>
+</th:block>
+
+<!-- ============================================ -->
+<!-- VALIDATION MODALS SCRIPT -->
+<!-- ============================================ -->
+<th:block th:fragment="validationModalsScript">
+  <script th:inline="javascript">
+    // Complete validation handler for home.html
+    document.addEventListener("DOMContentLoaded", function () {
+      const uploadArea = document.querySelector(".upload-area");
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = ".xml";
+      fileInput.style.display = "none";
+      document.body.appendChild(fileInput);
+
+      // Get CSRF token
+      const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+      // Click to browse
+      uploadArea.addEventListener("click", function () {
+        fileInput.click();
+      });
+
+      // Drag and drop
+      uploadArea.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        uploadArea.classList.add("drag-over");
+      });
+
+      uploadArea.addEventListener("dragleave", function () {
+        uploadArea.classList.remove("drag-over");
+      });
+
+      uploadArea.addEventListener("drop", function (e) {
+        e.preventDefault();
+        uploadArea.classList.remove("drag-over");
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          handleFileUpload(files[0]);
+        }
+      });
+
+      // File input change
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files.length > 0) {
+          handleFileUpload(fileInput.files[0]);
+        }
+      });
+
+      async function handleFileUpload(file) {
+        // Validate file extension
+        if (!file.name.toLowerCase().endsWith(".xml")) {
+          alert("Please upload an XML file");
+          resetFileInput();
+          return;
+        }
+
+        // Show loading state with spinner
+        uploadArea.classList.add("uploading");
+        const uploadTextElement = uploadArea.querySelector(".upload-text");
+        const originalText = uploadTextElement.textContent;
+
+        // Create and add spinner
+        const spinner = document.createElement("i");
+        spinner.className = "mdi mdi-loading mdi-spin";
+        spinner.style.marginLeft = "8px";
+        spinner.setAttribute("data-validation-spinner", "true");
+
+        uploadTextElement.textContent = "Validating...";
+        uploadTextElement.appendChild(spinner);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+          const headers = {};
+          if (csrfToken && csrfHeader) {
+            headers[csrfHeader] = csrfToken;
+          }
+
+          const response = await fetch("/home/validate", {
+            method: "POST",
+            headers: headers,
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          // Reset loading state and remove spinner
+          resetUploadAreaState(uploadArea, uploadTextElement, originalText);
+
+          // Handle different response statuses
+          if (response.status === 429) {
+            // Rate limit exceeded
+            showRateLimitModal(data);
+            updateValidationCounter(data.remaining, data.limit);
+            resetFileInput();
+            return;
+          }
+
+          if (!response.ok) {
+            // Other errors (400, 500, etc.)
+            handleValidationError(data);
+            resetFileInput();
+            return;
+          }
+
+          // Success response
+          if (data.authenticated) {
+            // Authenticated user - show detailed modal with dashboard link
+            showAuthenticatedResultModal(data);
+            resetFileInput();
+          } else {
+            // Anonymous user - show inline results and update counter
+            showAnonymousResultModal(data);
+            updateValidationCounter(data.remaining, data.limit);
+            resetFileInput();
+          }
+        } catch (error) {
+          console.error("Validation error:", error);
+
+          // Reset UI and remove spinner
+          resetUploadAreaState(uploadArea, uploadTextElement, originalText);
+          resetFileInput();
+
+          // Show generic error
+          alert("An unexpected error occurred. Please try again.");
+        }
+      }
+
+      function resetUploadAreaState(uploadArea, uploadTextElement, originalText) {
+        uploadArea.classList.remove("uploading");
+
+        // Remove spinner if it exists
+        const spinner = uploadTextElement.querySelector("[data-validation-spinner]");
+        if (spinner) {
+          spinner.remove();
+        }
+
+        // Reset text content
+        uploadTextElement.textContent = originalText;
+      }
+
+      function resetFileInput() {
+        // Reset the file input so the same file can be uploaded again
+        fileInput.value = "";
+      }
+
+      function updateValidationCounter(remaining, limit) {
+        // Update the counter in the hero section (for anonymous users)
+        const counterElement = document.querySelector(".hero-demo .text-sm.text-muted span");
+        if (counterElement) {
+          counterElement.textContent = `${remaining} / ${limit} validations left today without an account`;
+        }
+      }
+
+      function showRateLimitModal(data) {
+        const modal = document.getElementById("rateLimitModal");
+        if (!modal) {
+          console.error("Rate limit modal not found");
+          alert(data.message || "You have reached your daily validation limit.");
+          return;
+        }
+
+        // Update modal content with data
+        const limitMessage = modal.querySelector(".limit-message");
+        if (limitMessage) {
+          limitMessage.textContent = data.message || "You have reached your daily validation limit.";
+        }
+
+        // Show modal
+        modal.style.display = "flex";
+      }
+
+      function showAnonymousResultModal(data) {
+        const modal = document.getElementById("anonymousResultModal");
+        if (!modal) {
+          console.error("Anonymous result modal not found");
+          return;
+        }
+
+        const validation = data.validation;
+
+        // Update result icon and title based on validation result
+        const resultIcon = modal.querySelector(".result-icon");
+        const modalTitle = modal.querySelector(".validation-modal-title");
+
+        if (validation.result === "VALID") {
+          resultIcon.className = "result-icon success-icon";
+          resultIcon.innerHTML = '<i class="mdi mdi-check-circle"></i>';
+          modalTitle.textContent = "Validation Successful";
+        } else if (validation.result === "INVALID") {
+          resultIcon.className = "result-icon error-icon";
+          resultIcon.innerHTML = '<i class="mdi mdi-alert-circle"></i>';
+          modalTitle.textContent = "Validation Failed";
+        } else {
+          resultIcon.className = "result-icon warning-icon";
+          resultIcon.innerHTML = '<i class="mdi mdi-alert"></i>';
+          modalTitle.textContent = "Validation Error";
+        }
+
+        // Update summary fields
+        const filename = validation.fileName || validation.filename || validation.originalFilename || validation.name || "Unknown";
+        updateModalField(modal, "fileName", filename);
+        updateModalField(modal, "documentType", validation.documentType || "Unknown");
+        updateModalField(modal, "documentProfile", validation.documentProfile || validation.profile || "Unknown");
+
+        const resultBadge = modal.querySelector('[data-field="result"]');
+        if (resultBadge) {
+          resultBadge.className = "result-badge " + (validation.result || "unknown").toLowerCase();
+          resultBadge.textContent = validation.result || "UNKNOWN";
+        }
+
+        // Update issue counts
+        updateModalField(modal, "errorCount", validation.errorCount || validation.errors || 0);
+        updateModalField(modal, "warningCount", validation.warningCount || validation.warnings || 0);
+
+        // Format processing time properly
+        const processingTime = validation.processingTime || validation.processingTimeMs || 0;
+        updateModalField(modal, "processingTime", processingTime);
+
+        // Show modal
+        modal.style.display = "flex";
+      }
+
+      function showAuthenticatedResultModal(data) {
+        const modal = document.getElementById("authenticatedResultModal");
+        if (!modal) {
+          console.error("Authenticated result modal not found");
+          // Fallback: direct redirect
+          window.location.href = `/validations/${data.validationId}`;
+          return;
+        }
+
+        const validation = data.validation;
+
+        // Update result icon and title based on validation result
+        const resultIcon = modal.querySelector(".result-icon");
+        const modalTitle = modal.querySelector(".validation-modal-title");
+        const modalSubtitle = modal.querySelector(".validation-modal-subtitle");
+
+        if (validation.result === "VALID") {
+          resultIcon.className = "result-icon success-icon";
+          resultIcon.innerHTML = '<i class="mdi mdi-check-circle"></i>';
+          modalTitle.textContent = "Validation Successful";
+          modalSubtitle.textContent = "Your document passed all validation checks";
+        } else if (validation.result === "INVALID") {
+          resultIcon.className = "result-icon error-icon";
+          resultIcon.innerHTML = '<i class="mdi mdi-alert-circle"></i>';
+          modalTitle.textContent = "Validation Failed";
+          modalSubtitle.textContent = "Your document has validation errors";
+        } else {
+          resultIcon.className = "result-icon warning-icon";
+          resultIcon.innerHTML = '<i class="mdi mdi-alert"></i>';
+          modalTitle.textContent = "Validation Error";
+          modalSubtitle.textContent = "An error occurred during validation";
+        }
+
+        // Update summary fields
+        updateModalField(modal, "fileName", validation.fileName || "Unknown");
+        updateModalField(modal, "documentType", validation.documentType || "Unknown");
+        updateModalField(modal, "documentProfile", validation.documentProfile || "Unknown");
+
+        const resultBadge = modal.querySelector('[data-field="result"]');
+        if (resultBadge) {
+          resultBadge.className = "result-badge " + (validation.result || "unknown").toLowerCase();
+          resultBadge.textContent = validation.result || "UNKNOWN";
+        }
+
+        // Update issue counts
+        updateModalField(modal, "errorCount", validation.errorCount || 0);
+        updateModalField(modal, "warningCount", validation.warningCount || 0);
+        updateModalField(modal, "processingTime", validation.processingTime || "0ms");
+
+        // Update the "View Full Report" button link
+        const viewDetailsBtn = modal.querySelector(".view-details-btn");
+        if (viewDetailsBtn) {
+          viewDetailsBtn.href = `/dashboard/validations`;
+          viewDetailsBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            window.location.href = `/dashboard/validations`;
+          });
+        }
+        // Show modal
+        modal.style.display = "flex";
+      }
+
+      function handleValidationError(data) {
+        const errorMessage = data.message || "An error occurred during validation";
+        alert(errorMessage);
+      }
+
+      function updateModalField(modal, fieldName, value) {
+        const element = modal.querySelector(`[data-field="${fieldName}"]`);
+        if (element) {
+          element.textContent = value;
+        } else {
+          console.warn(`Field element not found: ${fieldName}`);
+        }
+      }
+
+      // Modal close handlers
+      document.querySelectorAll(".close-modal-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const modal = this.closest(".validation-modal");
+          if (modal) {
+            modal.style.display = "none";
+          }
+        });
+      });
+
+      // Close button (X) handlers
+      document.querySelectorAll(".modal-close-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const modal = this.closest(".validation-modal");
+          if (modal) {
+            modal.style.display = "none";
+          }
+        });
+      });
+
+      // Close modal when clicking outside
+      document.querySelectorAll(".validation-modal").forEach((modal) => {
+        modal.addEventListener("click", function (e) {
+          if (e.target === this) {
+            this.style.display = "none";
+          }
+        });
+      });
+    });
+  </script>
+</th:block>
+</body>
+</html>

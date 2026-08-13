@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Key Created Modal</title>
+</head>
+<body>
+<!-- ============================================ -->
+<!-- KEY CREATED MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="keyCreatedModal">
+    <div id="keyCreatedModal" class="modal">
+        <div class="modal-content key-created-modal-content">
+            <!-- Header -->
+            <div class="modal-header success-header">
+                <div class="header-content">
+                    <div class="result-icon success-icon">
+                        <i class="mdi mdi-check-circle"></i>
+                    </div>
+                    <div class="header-text">
+                        <h2 class="modal-title">API Key Created Successfully!</h2>
+                        <p class="modal-subtitle">Save this key securely - it will not be shown again</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Body -->
+            <div class="modal-body">
+                <!-- Warning Banner -->
+                <div class="critical-warning">
+                    <div class="warning-icon-solid">
+                        <i class="mdi mdi-alert"></i>
+                    </div>
+                    <div class="warning-content">
+                        <strong>Save This Key Now</strong>
+                        <p>This is the only time you'll see the complete API key. Store it in a secure location like a password manager or environment variables.</p>
+                    </div>
+                </div>
+                <!-- Key Details -->
+                <div class="key-details-section">
+                    <div class="detail-row">
+                        <span class="detail-label">Key Name</span>
+                        <span class="detail-value" id="createdKeyName">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Key Type</span>
+                        <span class="detail-value" id="createdKeyType">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Created</span>
+                        <span class="detail-value" id="createdKeyDate">-</span>
+                    </div>
+                </div>
+                <!-- API Key Display -->
+                <div class="api-key-display">
+                    <div class="api-key-header">
+                        <label class="form-label">Your API Key</label>
+                        <button class="btn-copy-inline" onclick="copyApiKey()" title="Copy to clipboard">
+                            <i class="mdi mdi-content-copy"></i>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                    <div class="api-key-box">
+                        <code id="apiKeyValue" class="api-key-value">ml_svc_eyJhbGciOiJSUzI1NiJ9...</code>
+                    </div>
+                    <p class="copy-status" id="copyStatus" style="display: none;">
+                        <i class="mdi mdi-check"></i>
+                        Copied to clipboard!
+                    </p>
+                </div>
+                <!-- Usage Instructions -->
+                <div class="usage-instructions">
+                    <h3 class="instructions-title">
+                        <i class="mdi mdi-code-tags"></i>
+                        How to Use This Key
+                    </h3>
+                    <div class="instruction-tabs">
+                        <button class="tab-btn active" onclick="showTab('curl')">cURL</button>
+                        <button class="tab-btn" onclick="showTab('javascript')">JavaScript</button>
+                        <button class="tab-btn" onclick="showTab('java')">Java</button>
+                        <button class="tab-btn" onclick="showTab('python')">Python</button>
+                    </div>
+                    <div class="tab-content active" id="curl-tab">
+                        <pre><code>curl -X POST <span th:text="${baseUrl}"></span>/api/validation/upload \
+  -H "X-API-Key: <span class="highlight" id="curlKey">YOUR_API_KEY</span>" \
+  -F "file=@invoice.xml"</code></pre>
+                    </div>
+                    <div class="tab-content" id="javascript-tab">
+                        <pre><code>const response = await fetch('/api/validation/upload', {
+  method: 'POST',
+  headers: {
+    'X-API-Key': '<span class="highlight" id="jsKey">YOUR_API_KEY</span>'
+  },
+  body: formData
+});</code></pre>
+                    </div>
+                    <div class="tab-content" id="java-tab">
+                        <pre><code>HttpClient client = HttpClient.newHttpClient();
+
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("<span th:text="${baseUrl}"></span>/api/validation/upload"))
+    .header("X-API-Key", "<span class="highlight" id="javaKey">YOUR_API_KEY</span>")
+    .POST(HttpRequest.BodyPublishers.ofFile(
+        Path.of("invoice.xml")))
+    .build();
+
+HttpResponse<String> response = client.send(request,
+    HttpResponse.BodyHandlers.ofString());</code></pre>
+                    </div>
+                    <div class="tab-content" id="python-tab">
+                        <pre><code>import requests
+
+headers = {
+    'X-API-Key': '<span class="highlight" id="pythonKey">YOUR_API_KEY</span>'
+}
+
+with open('invoice.xml', 'rb') as f:
+    response = requests.post(
+        '<span th:text="${baseUrl}"></span>/api/validation/upload',
+        headers=headers,
+        files={'file': f}
+    )</code></pre>
+                    </div>
+                </div>
+                <!-- Security Best Practices -->
+                <div class="security-tips">
+                    <h4 class="tips-title">
+                        <i class="mdi mdi-shield-check"></i>
+                        Security Best Practices
+                    </h4>
+                    <ul class="tips-list">
+                        <li>Store keys in environment variables, not in code</li>
+                        <li>Never commit keys to version control (add to .gitignore)</li>
+                        <li>Use separate keys for development and production</li>
+                        <li>Rotate keys periodically</li>
+                        <li>Revoke keys immediately if compromised</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeKeyCreatedModal()">
+                    I've Saved My Key
+                </button>
+                <button class="btn btn-primary" onclick="copyAndClose()">
+                    <i class="mdi mdi-content-copy"></i>
+                    Copy Key & Close
+                </button>
+            </div>
+        </div>
+    </div>
+</th:block>
+<!-- ============================================ -->
+<!-- KEY CREATED MODAL SCRIPT -->
+<!-- ============================================ -->
+<th:block th:fragment="keyCreatedModalScript">
+    <script th:inline="javascript">
+        let createdApiKey = '';
+
+        function showKeyCreatedModal(data) {
+          const modal = document.getElementById('keyCreatedModal');
+
+          // Store the API key
+          createdApiKey = data.apiKey;
+
+          // Update key details
+          document.getElementById('createdKeyName').textContent = data.keyName;
+          document.getElementById('createdKeyType').textContent = 'Service Key';
+
+          // Format date
+          const createdDate = new Date(data.createdAt);
+          document.getElementById('createdKeyDate').textContent = createdDate.toLocaleString();
+
+          // Display API key
+          document.getElementById('apiKeyValue').textContent = data.apiKey;
+
+          // Update code examples
+          document.getElementById('curlKey').textContent = data.apiKey;
+          document.getElementById('jsKey').textContent = data.apiKey;
+          document.getElementById('javaKey').textContent = data.apiKey;
+          document.getElementById('pythonKey').textContent = data.apiKey;
+
+          modal.style.display = 'flex';
+        }
+
+        function closeKeyCreatedModal() {
+          const modal = document.getElementById('keyCreatedModal');
+          modal.style.display = 'none';
+
+          // Reload page to show new key
+          window.location.reload();
+        }
+
+        function copyApiKey() {
+          const apiKey = document.getElementById('apiKeyValue').textContent;
+
+          navigator.clipboard.writeText(apiKey).then(() => {
+            // Show copy success message
+            const copyStatus = document.getElementById('copyStatus');
+            copyStatus.style.display = 'block';
+
+            setTimeout(() => {
+              copyStatus.style.display = 'none';
+            }, 2000);
+          }).catch(err => {
+            console.error('Failed to copy:', err);
+            alert('Failed to copy to clipboard');
+          });
+        }
+
+        function copyAndClose() {
+          copyApiKey();
+          setTimeout(() => {
+            closeKeyCreatedModal();
+          }, 500);
+        }
+
+        function showTab(tabName) {
+          // Hide all tabs
+          document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+          });
+
+          // Remove active from all buttons
+          document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+          });
+
+          // Show selected tab
+          document.getElementById(tabName + '-tab').classList.add('active');
+
+          // Mark button as active
+          event.target.classList.add('active');
+        }
+
+        // Prevent closing by clicking outside
+        document.getElementById('keyCreatedModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            // Don't close - force user to acknowledge
+            alert('Please copy your API key before closing this window.');
+          }
+        });
+    </script>
+</th:block>
+</body>
+</html>

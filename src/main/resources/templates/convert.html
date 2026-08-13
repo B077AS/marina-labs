@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/dashboard-layout}">
+  <head>
+    <title>Convert to PDF - MarinaLabs</title>
+  </head>
+  <body>
+    <main layout:fragment="content">
+      <div class="convert-container">
+        <!-- Page Header -->
+        <div class="page-header-card">
+          <div class="page-header-main">
+            <div class="page-header-icon page-header-icon-pdf">
+              <i class="mdi mdi-file-pdf-box"></i>
+            </div>
+            <div>
+              <h1 class="page-title">Convert to PDF</h1>
+              <p class="page-subtitle">Turn a validated Peppol invoice, credit note, order or response document into a human-readable PDF</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div class="convert-dropzone-card">
+          <div class="upload-area" id="convertUploadArea">
+            <span class="upload-icon"><i class="mdi mdi-file-pdf-box"></i></span>
+            <span class="upload-text">Drop your XML file here or click to browse</span>
+            <span class="text-sm text-muted">Supports UBL 2.1 Invoice, Credit Note, Order, Order Response and related documents</span>
+          </div>
+          <p class="convert-hint">
+            <i class="mdi mdi-shield-check-outline"></i>
+            Every document is validated before conversion. Files that fail Peppol validation are rejected and are not converted.
+          </p>
+          <p class="convert-hint">
+            <i class="mdi mdi-eye-off-outline"></i>
+            Nothing is stored: the XML and the generated PDF exist only for the duration of the request.
+          </p>
+        </div>
+
+        <!-- Supported Document Types -->
+        <div class="convert-types-grid">
+          <div class="convert-type-card">
+            <i class="mdi mdi-file-document-outline"></i>
+            <span>Invoice &amp; Credit Note</span>
+          </div>
+          <div class="convert-type-card">
+            <i class="mdi mdi-cart-outline"></i>
+            <span>Order &amp; Order Response</span>
+          </div>
+          <div class="convert-type-card">
+            <i class="mdi mdi-file-replace-outline"></i>
+            <span>Order Change &amp; Cancellation</span>
+          </div>
+          <div class="convert-type-card">
+            <i class="mdi mdi-message-reply-text-outline"></i>
+            <span>Invoice Response</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden file input -->
+      <input type="file" id="convertFileInput" accept=".xml" style="display: none" />
+
+      <!-- Include Conversion Result Modal -->
+      <div th:replace="~{fragments/modal/conversion-result-modal :: conversionResultModal}"></div>
+
+      <!-- JavaScript -->
+      <script th:inline="javascript">
+        // Get CSRF token
+        const csrfToken = /*[[${_csrf.token}]]*/ "";
+        const csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+
+        const uploadArea = document.getElementById("convertUploadArea");
+        const fileInput = document.getElementById("convertFileInput");
+
+        uploadArea.addEventListener("click", () => fileInput.click());
+
+        uploadArea.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          uploadArea.classList.add("upload-area-active");
+        });
+
+        uploadArea.addEventListener("dragleave", () => {
+          uploadArea.classList.remove("upload-area-active");
+        });
+
+        uploadArea.addEventListener("drop", (e) => {
+          e.preventDefault();
+          uploadArea.classList.remove("upload-area-active");
+          const file = e.dataTransfer.files[0];
+          if (file) handleFile(file);
+        });
+
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) handleFile(file);
+          e.target.value = "";
+        });
+
+        function handleFile(file) {
+          if (!file.name.toLowerCase().endsWith(".xml")) {
+            alert("Please upload an XML file");
+            return;
+          }
+          convertToPdf(file);
+        }
+
+        async function convertToPdf(file) {
+          const loadingOverlay = showLoadingOverlay("Validating and converting document...");
+
+          const formData = new FormData();
+          formData.append("file", file);
+
+          try {
+            const headers = {};
+            if (csrfToken && csrfHeader) {
+              headers[csrfHeader] = csrfToken;
+            }
+
+            const response = await fetch("/dashboard/convert", {
+              method: "POST",
+              headers: headers,
+              body: formData,
+            });
+
+            hideLoadingOverlay(loadingOverlay);
+
+            if (!response.ok) {
+              const data = await response.json();
+              alert(data.message || "Conversion failed");
+              return;
+            }
+
+            const blob = await response.blob();
+            const pdfFilename = file.name.replace(/\.xml$/i, ".pdf");
+
+            const url = window.URL.createObjectURL(blob);
+            showConversionResultModal(url, pdfFilename);
+          } catch (error) {
+            hideLoadingOverlay(loadingOverlay);
+            console.error("Conversion error:", error);
+            alert("An unexpected error occurred. Please try again.");
+          }
+        }
+
+        function showLoadingOverlay(message) {
+          const overlay = document.createElement("div");
+          overlay.className = "loading-overlay";
+          overlay.innerHTML = `
+            <div class="loading-content">
+                <i class="mdi mdi-loading mdi-spin"></i>
+                <p>${message}</p>
+            </div>
+        `;
+          document.body.appendChild(overlay);
+          return overlay;
+        }
+
+        function hideLoadingOverlay(overlay) {
+          if (overlay && overlay.parentNode) {
+            overlay.parentNode.removeChild(overlay);
+          }
+        }
+      </script>
+
+      <!-- Include Conversion Result Modal Script -->
+      <script th:replace="~{fragments/modal/conversion-result-modal :: conversionResultModalScript}"></script>
+    </main>
+  </body>
+</html>

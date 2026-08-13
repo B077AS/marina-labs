@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Conversion Result Modal</title>
+</head>
+<body>
+<!-- ============================================ -->
+<!-- CONVERSION RESULT MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="conversionResultModal">
+    <div id="conversionResultModal" class="modal">
+        <div class="modal-content conversion-result-modal-content">
+            <!-- Header -->
+            <div class="modal-header">
+                <div class="header-content">
+                    <div class="result-icon success-icon">
+                        <i class="mdi mdi-check-circle"></i>
+                    </div>
+                    <div class="header-text">
+                        <h2 class="modal-title">Conversion Complete</h2>
+                        <p class="modal-subtitle">Your PDF is ready</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" onclick="closeConversionResultModal()">
+                    <i class="mdi mdi-close"></i>
+                </button>
+            </div>
+            <!-- Body -->
+            <div class="modal-body">
+                <div class="key-info">
+                    <i class="mdi mdi-file-pdf-box"></i>
+                    <strong id="conversionResultFilename">-</strong>
+                </div>
+            </div>
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="openConversionResultInNewTab()">
+                    <i class="mdi mdi-open-in-new"></i>
+                    Open in New Tab
+                </button>
+                <button class="btn btn-primary" onclick="downloadConversionResult()">
+                    <i class="mdi mdi-download"></i>
+                    Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</th:block>
+<!-- ============================================ -->
+<!-- CONVERSION RESULT MODAL SCRIPT -->
+<!-- ============================================ -->
+<th:block th:fragment="conversionResultModalScript">
+    <script th:inline="javascript">
+        let conversionResultUrl = null;
+        let conversionResultFilename = '';
+
+        function showConversionResultModal(blobUrl, filename) {
+          conversionResultUrl = blobUrl;
+          conversionResultFilename = filename;
+
+          document.getElementById('conversionResultFilename').textContent = filename;
+
+          document.getElementById('conversionResultModal').style.display = 'flex';
+        }
+
+        function closeConversionResultModal() {
+          document.getElementById('conversionResultModal').style.display = 'none';
+
+          if (conversionResultUrl) {
+            window.URL.revokeObjectURL(conversionResultUrl);
+            conversionResultUrl = null;
+          }
+
+          // Reload page if this was a new conversion
+          if (window.shouldReloadAfterModalClose) {
+            window.shouldReloadAfterModalClose = false;
+            window.location.reload();
+          }
+        }
+
+        function downloadConversionResult() {
+          if (!conversionResultUrl) return;
+
+          const link = document.createElement('a');
+          link.href = conversionResultUrl;
+          link.download = conversionResultFilename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+
+        function openConversionResultInNewTab() {
+          if (!conversionResultUrl) return;
+          window.open(conversionResultUrl, '_blank');
+        }
+
+        // Click outside to close
+        document.getElementById('conversionResultModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeConversionResultModal();
+          }
+        });
+    </script>
+</th:block>
+</body>
+</html>

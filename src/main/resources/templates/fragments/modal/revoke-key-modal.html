@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Revoke Key Modal</title>
+</head>
+<body>
+<!-- ============================================ -->
+<!-- REVOKE KEY CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="revokeKeyModal">
+    <div id="revokeKeyModal" class="modal">
+        <div class="modal-content revoke-key-modal-content">
+            <!-- Header -->
+            <div class="modal-header danger-header">
+                <div class="header-content">
+                    <div class="result-icon error-icon">
+                        <i class="mdi mdi-alert"></i>
+                    </div>
+                    <div class="header-text">
+                        <h2 class="modal-title">Revoke API Key?</h2>
+                        <p class="modal-subtitle">This action cannot be undone</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" onclick="closeRevokeKeyModal()">
+                    <i class="mdi mdi-close"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+                <div class="revoke-warning">
+                    <div class="warning-content">
+                        <p>You are about to revoke the following API key:</p>
+                        <div class="key-info">
+                            <strong id="revokeKeyName">Production ERP Key</strong>
+                        </div>
+                        <p class="warning-text">
+                            <strong>What happens when you revoke this key:</strong>
+                        </p>
+                        <ul class="consequences-list">
+                            <li>All API requests using this key will immediately fail</li>
+                            <li>Any integrations using this key will stop working</li>
+                            <li>This action cannot be reversed</li>
+                            <li>You will need to create a new key and update your applications</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="confirmation-section">
+                    <label class="confirmation-checkbox">
+                        <input type="checkbox" id="revokeConfirmation" />
+                        <span>I understand that this will immediately break any integrations using this key</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeRevokeKeyModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmRevoke()" id="revokeBtn" disabled>
+                    <i class="mdi mdi-delete-outline"></i>
+                    Revoke API Key
+                </button>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<!-- ============================================ -->
+<!-- REVOKE KEY MODAL SCRIPT -->
+<!-- ============================================ -->
+<th:block th:fragment="revokeKeyModalScript">
+    <script th:inline="javascript">
+        let currentRevokeKeyId = null;
+        let currentRevokeKeyName = null;
+
+        function confirmRevokeKey(button) {
+          const keyId = button.getAttribute('data-key-id');
+          const keyName = button.getAttribute('data-key-name');
+
+          currentRevokeKeyId = keyId;
+          currentRevokeKeyName = keyName;
+
+          // Update modal content
+          document.getElementById('revokeKeyName').textContent = keyName;
+
+          // Reset confirmation checkbox
+          document.getElementById('revokeConfirmation').checked = false;
+          document.getElementById('revokeBtn').disabled = true;
+
+          // Show modal
+          document.getElementById('revokeKeyModal').style.display = 'flex';
+        }
+
+        function closeRevokeKeyModal() {
+          document.getElementById('revokeKeyModal').style.display = 'none';
+          currentRevokeKeyId = null;
+          currentRevokeKeyName = null;
+        }
+
+        function confirmRevoke() {
+          if (!currentRevokeKeyId) return;
+
+          revokeKey(currentRevokeKeyId, currentRevokeKeyName);
+          closeRevokeKeyModal();
+        }
+
+        // Enable/disable revoke button based on checkbox
+        document.getElementById('revokeConfirmation')?.addEventListener('change', function() {
+          document.getElementById('revokeBtn').disabled = !this.checked;
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('revokeKeyModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeRevokeKeyModal();
+          }
+        });
+    </script>
+</th:block>
+</body>
+</html>

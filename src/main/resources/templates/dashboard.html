@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/dashboard-layout}">
+<head>
+  <title>Dashboard - MarinaLabs</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="dashboard-container">
+    <!-- Welcome Banner (show once after registration) -->
+    <div th:if="${welcome}" class="welcome-banner">
+      <div class="welcome-content">
+        <i class="mdi mdi-party-popper"></i>
+        <div>
+          <h3>Welcome to MarinaLabs!</h3>
+          <p th:if="${!usage.unlimited}">You've got <strong th:text="${usage.validationsLimit}">100</strong> validations per month.</p>
+          <p th:if="${usage.unlimited}">You have unlimited access.</p>
+        </div>
+        <button class="welcome-close" onclick="this.parentElement.parentElement.remove()">
+          <i class="mdi mdi-close"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dashboard Header -->
+    <div class="page-header-card">
+      <div class="page-header-main">
+        <div class="page-header-icon page-header-icon-dashboard">
+          <i class="mdi mdi-view-dashboard-outline"></i>
+        </div>
+        <div>
+          <h1 class="dashboard-title">Dashboard</h1>
+          <p class="dashboard-subtitle">Monitor your service usage and performance</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Control Panel Meters -->
+    <div class="control-panel">
+      <!-- Validations Meter -->
+      <div class="gauge-card gauge-card-validation">
+        <div class="gauge-header">
+          <h3>Invoice Validations</h3>
+          <span class="gauge-badge gauge-badge-validation">
+                <i class="mdi mdi-file-check"></i>
+              </span>
+        </div>
+        <div class="meter">
+          <div class="meter-value-row">
+            <span class="meter-value count-up" th:text="${usage.validationsUsed}">0</span>
+            <span class="meter-limit" th:text="${usage.unlimited ? 'Unlimited' : '/ ' + usage.validationsLimit}">/ 100</span>
+          </div>
+          <div class="meter-track meter-track-validation">
+            <div class="meter-fill meter-fill-validation"
+                 th:attr="data-percentage=${usage.unlimited ? 100 : (usage.validationsLimit > 0 ? (usage.validationsUsed * 100.0 / usage.validationsLimit) : 0)}"></div>
+          </div>
+          <p class="meter-caption">
+            <span th:if="${!usage.unlimited}" th:text="${usage.validationsRemaining} + ' remaining this month'">80 remaining this month</span>
+            <span th:if="${usage.unlimited}">No monthly limit</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Conversions Meter -->
+      <div class="gauge-card gauge-card-pdf">
+        <div class="gauge-header">
+          <h3>PDF Conversions</h3>
+          <span class="gauge-badge gauge-badge-pdf">
+                <i class="mdi mdi-file-pdf-box"></i>
+              </span>
+        </div>
+        <div class="meter">
+          <div class="meter-value-row">
+            <span class="meter-value count-up" th:text="${usage.conversionsUsed}">0</span>
+            <span class="meter-limit" th:text="${usage.unlimited ? 'Unlimited' : '/ ' + usage.conversionsLimit}">/ 500</span>
+          </div>
+          <div class="meter-track meter-track-pdf">
+            <div class="meter-fill meter-fill-pdf"
+                 th:attr="data-percentage=${usage.unlimited ? 100 : (usage.conversionsLimit > 0 ? (usage.conversionsUsed * 100.0 / usage.conversionsLimit) : 0)}"></div>
+          </div>
+          <p class="meter-caption">
+            <span th:if="${!usage.unlimited}" th:text="${usage.conversionsRemaining} + ' remaining this month'">420 remaining this month</span>
+            <span th:if="${usage.unlimited}">No monthly limit</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- API Keys & Stats Overview -->
+      <div class="keys-overview">
+        <div class="keys-card">
+          <div class="keys-card-top">
+            <div class="keys-header">
+              <div class="keys-icon keys-icon-success">
+                <i class="mdi mdi-check-decagram"></i>
+              </div>
+              <div class="keys-info">
+                <h4>Success Rate</h4>
+                <p>Validation success percentage</p>
+              </div>
+            </div>
+            <div class="keys-count">
+              <span class="keys-value"><span class="keys-value-number count-up" th:text="${stats.successRate}">0</span><span class="keys-value-unit">%</span></span>
+              <span class="keys-label">Success</span>
+            </div>
+          </div>
+          <div class="keys-meter-track">
+            <div class="keys-meter-fill" th:attr="data-percentage=${stats.successRate}"></div>
+          </div>
+        </div>
+
+        <div class="keys-card">
+          <div class="keys-card-top">
+            <div class="keys-header">
+              <div class="keys-icon keys-icon-service">
+                <i class="mdi mdi-tools"></i>
+              </div>
+              <div class="keys-info">
+                <h4>Service API Keys</h4>
+                <p>For validations & conversions</p>
+              </div>
+            </div>
+            <div class="keys-count">
+              <span class="keys-value"><span class="keys-value-number count-up" th:text="${stats.activeServiceKeys}">0</span></span>
+              <span class="keys-label">Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="dashboard-section">
+      <div class="section-header-accent">
+        <div class="section-header-line"></div>
+        <h2>Quick Actions</h2>
+        <div class="section-header-line"></div>
+      </div>
+      <div class="quick-actions-grid">
+        <a href="javascript:void(0)" class="quick-action-card" onclick="triggerFileUpload()">
+          <div class="quick-action-icon">
+            <i class="mdi mdi-file-upload"></i>
+          </div>
+          <div class="quick-action-content">
+            <h3>Upload Invoice</h3>
+            <p>Validate a single invoice file</p>
+          </div>
+        </a>
+
+        <a href="javascript:void(0)" class="quick-action-card" onclick="triggerBulkUpload()">
+          <div class="quick-action-icon">
+            <i class="mdi mdi-file-multiple"></i>
+          </div>
+          <div class="quick-action-content">
+            <h3>Batch Validation</h3>
+            <p>Validate multiple invoices at once</p>
+          </div>
+        </a>
+
+        <a href="javascript:void(0)" class="quick-action-card" onclick="triggerConvertUpload()">
+          <div class="quick-action-icon">
+            <i class="mdi mdi-file-pdf-box"></i>
+          </div>
+          <div class="quick-action-content">
+            <h3>Convert to PDF</h3>
+            <p>Turn an invoice into a human-readable PDF</p>
+          </div>
+        </a>
+
+        <a th:href="@{/swagger-ui/index.html}" class="quick-action-card" target="_blank">
+          <div class="quick-action-icon">
+            <i class="mdi mdi-api"></i>
+          </div>
+          <div class="quick-action-content">
+            <h3>Swagger UI</h3>
+            <p>Explore and test every endpoint live in your browser</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Usage Alert (if approaching limit) -->
+    <div class="usage-alert" th:if="${usage.percentage >= 80}">
+      <i class="mdi mdi-alert"></i>
+      <div>
+        <strong>Usage Alert</strong>
+        <p>You've used <strong th:text="${usage.percentage} + '%'">80%</strong> of your monthly validation quota.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="singleFileInput" accept=".xml" style="display: none" />
+  <input type="file" id="bulkFileInput" accept=".zip" style="display: none" />
+  <input type="file" id="convertFileInput" accept=".xml" style="display: none" />
+
+  <!-- Include Validation Detail Modal -->
+  <div th:replace="~{fragments/modal/validation-detail-modal :: validationDetailModal}"></div>
+
+  <!-- Include Bulk Validation Modal -->
+  <div th:replace="~{fragments/modal/bulk-validation-modal :: bulkValidationModal}"></div>
+
+  <!-- Include Conversion Result Modal -->
+  <div th:replace="~{fragments/modal/conversion-result-modal :: conversionResultModal}"></div>
+
+  <!-- JavaScript -->
+  <script th:inline="javascript">
+    // Get CSRF token
+    const csrfToken = /*[[${_csrf.token}]]*/ "";
+    const csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+
+    function triggerFileUpload() {
+      document.getElementById("singleFileInput").click();
+    }
+
+    function triggerBulkUpload() {
+      document.getElementById("bulkFileInput").click();
+    }
+
+    function triggerConvertUpload() {
+      document.getElementById("convertFileInput").click();
+    }
+
+    // Single file upload handler
+    document.getElementById("singleFileInput").addEventListener("change", async function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.name.toLowerCase().endsWith(".xml")) {
+        alert("Please upload an XML file");
+        e.target.value = "";
+        return;
+      }
+
+      await handleFileUpload(file, "/dashboard/validate");
+      e.target.value = "";
+    });
+
+    // Bulk file upload handler
+    document.getElementById("bulkFileInput").addEventListener("change", async function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.name.toLowerCase().endsWith(".zip")) {
+        alert("Please upload a ZIP file");
+        e.target.value = "";
+        return;
+      }
+
+      await handleBulkUpload(file);
+      e.target.value = "";
+    });
+
+    // Convert-to-PDF file upload handler
+    document.getElementById("convertFileInput").addEventListener("change", async function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.name.toLowerCase().endsWith(".xml")) {
+        alert("Please upload an XML file");
+        e.target.value = "";
+        return;
+      }
+
+      await handleConvertUpload(file);
+      e.target.value = "";
+    });
+
+    async function handleConvertUpload(file) {
+      const loadingOverlay = showLoadingOverlay("Validating and converting document...");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const headers = {};
+        if (csrfToken && csrfHeader) {
+          headers[csrfHeader] = csrfToken;
+        }
+
+        const response = await fetch("/dashboard/convert", {
+          method: "POST",
+          headers: headers,
+          body: formData,
+        });
+
+        hideLoadingOverlay(loadingOverlay);
+
+        if (!response.ok) {
+          const data = await response.json();
+          alert(data.message || "Conversion failed");
+          return;
+        }
+
+        const blob = await response.blob();
+        const pdfFilename = file.name.replace(/\.xml$/i, ".pdf");
+
+        const url = window.URL.createObjectURL(blob);
+        showConversionResultModal(url, pdfFilename);
+
+        // Set flag to reload on modal close, so usage counters stay accurate
+        window.shouldReloadAfterModalClose = true;
+      } catch (error) {
+        hideLoadingOverlay(loadingOverlay);
+        console.error("Conversion error:", error);
+        alert("An unexpected error occurred. Please try again.");
+      }
+    }
+
+    async function handleFileUpload(file, endpoint) {
+      const loadingOverlay = showLoadingOverlay("Validating document...");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const headers = {};
+        if (csrfToken && csrfHeader) {
+          headers[csrfHeader] = csrfToken;
+        }
+
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: headers,
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        hideLoadingOverlay(loadingOverlay);
+
+        if (!response.ok) {
+          if (response.status === 429) {
+            alert(data.message || "Rate limit exceeded");
+          } else {
+            alert(data.message || "Validation failed");
+          }
+          return;
+        }
+
+        showValidationDetailModal(data);
+
+        // Set flag to reload on modal close, so usage counters stay accurate
+        window.shouldReloadAfterModalClose = true;
+      } catch (error) {
+        hideLoadingOverlay(loadingOverlay);
+        console.error("Validation error:", error);
+        alert("An unexpected error occurred. Please try again.");
+      }
+    }
+
+    async function handleBulkUpload(file) {
+      const loadingOverlay = showLoadingOverlay("Processing bulk validation...");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const headers = {};
+        if (csrfToken && csrfHeader) {
+          headers[csrfHeader] = csrfToken;
+        }
+
+        const response = await fetch("/dashboard/validate/bulk", {
+          method: "POST",
+          headers: headers,
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        hideLoadingOverlay(loadingOverlay);
+
+        if (!response.ok) {
+          alert(data.message || "Bulk validation failed");
+          return;
+        }
+
+        showBulkValidationModal(data);
+
+        // Set flag to reload on modal close, so usage counters stay accurate
+        window.shouldReloadAfterModalClose = true;
+      } catch (error) {
+        hideLoadingOverlay(loadingOverlay);
+        console.error("Bulk validation error:", error);
+        alert("An unexpected error occurred. Please try again.");
+      }
+    }
+
+    function showLoadingOverlay(message) {
+      const overlay = document.createElement("div");
+      overlay.className = "loading-overlay";
+      overlay.innerHTML = `
+            <div class="loading-content">
+                <i class="mdi mdi-loading mdi-spin"></i>
+                <p>${message}</p>
+            </div>
+        `;
+      document.body.appendChild(overlay);
+      return overlay;
+    }
+
+    function hideLoadingOverlay(overlay) {
+      if (overlay && overlay.parentNode) {
+        overlay.parentNode.removeChild(overlay);
+      }
+    }
+
+    // Animate meters + counters on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      animateMeters();
+      animateCounters();
+    });
+
+    function animateMeters() {
+      const fills = document.querySelectorAll('.meter-fill, .keys-meter-fill');
+
+      fills.forEach(fill => {
+        const percentage = Math.min(100, parseFloat(fill.getAttribute('data-percentage') || 0));
+
+        // Delay the width change so the transition (not the initial paint) carries the motion
+        setTimeout(() => {
+          fill.style.width = percentage + '%';
+        }, 100);
+      });
+    }
+
+    function animateCounters() {
+      document.querySelectorAll('.count-up').forEach(el => {
+        const target = parseFloat(el.textContent.replace(/,/g, ''));
+        if (isNaN(target)) return;
+
+        const isDecimal = !Number.isInteger(target);
+        const duration = 1000;
+        const start = performance.now();
+
+        el.textContent = isDecimal ? '0.0' : '0';
+
+        function tick(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+          const current = target * eased;
+
+          el.textContent = isDecimal ? current.toFixed(1) : Math.round(current).toLocaleString();
+
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+      });
+    }
+  </script>
+
+  <!-- Include Validation Detail Modal Script -->
+  <script th:replace="~{fragments/modal/validation-detail-modal :: validationDetailModalScript}"></script>
+
+  <!-- Include Bulk Validation Modal Script -->
+  <script th:replace="~{fragments/modal/bulk-validation-modal :: bulkValidationModalScript}"></script>
+
+  <!-- Include Conversion Result Modal Script -->
+  <script th:replace="~{fragments/modal/conversion-result-modal :: conversionResultModalScript}"></script>
+</main>
+</body>
+</html>

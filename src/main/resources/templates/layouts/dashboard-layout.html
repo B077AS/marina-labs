@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'Dashboard - MarinaLabs'">Dashboard - MarinaLabs</title>
+    <!-- Material Design Icons -->
+    <!--  <link rel="stylesheet" href="https://cdn.materialdesignicons.com/7.4.47/css/materialdesignicons.min.css"> -->
+    <link rel="stylesheet" th:href="@{/css/icons.css}">
+
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}" />
+
+    <!-- CSS Files -->
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/components.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/validations.css}">
+    <link rel="stylesheet" th:href="@{/css/convert.css}">
+    <link rel="stylesheet" th:href="@{/css/validation-modal.css}">
+    <link rel="stylesheet" th:href="@{/css/user-dropdown.css}">
+    <link rel="stylesheet" th:href="@{/css/validation-detail-modal.css}">
+    <link rel="stylesheet" th:href="@{/css/bulk-validation-modal.css}">
+    <link rel="stylesheet" th:href="@{/css/api-keys.css}">
+    <link rel="stylesheet" th:href="@{/css/api-key-modals.css}">
+    <link rel="stylesheet" th:href="@{/css/settings-modal.css}">
+
+    <!-- Page-specific CSS -->
+    <th:block layout:fragment="styles"></th:block>
+</head>
+<body>
+<!-- Authenticated Navbar -->
+<nav class="navbar" th:replace="~{fragments/dashboard-navbar :: navbar}"></nav>
+
+<!-- Main Content -->
+<main layout:fragment="content" class="dashboard-main">
+    <!-- Page content will be inserted here -->
+</main>
+
+<!-- Settings Modal (opened from the navbar user dropdown, available on every dashboard page) -->
+<div th:replace="~{fragments/modal/settings-modal :: settingsModal}"></div>
+
+<!-- Scripts -->
+<script th:src="@{/js/htmx.min.js}"></script>
+<script th:src="@{/js/main.js}"></script>
+<script th:replace="~{fragments/modal/settings-modal :: settingsModalScript}"></script>
+<th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

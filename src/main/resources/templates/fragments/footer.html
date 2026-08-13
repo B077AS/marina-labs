@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="footer">
+    <div class="footer-content">
+        <!-- Brand -->
+        <div class="footer-brand">
+            <a th:href="@{/}" class="navbar-logo">
+                <div class="navbar-logo-icon">
+                    <img th:src="@{/favicon.svg}" alt="MarinaLabs Logo" />
+                </div>
+                <span style="color: white;">MarinaLabs</span>
+            </a>
+            <p class="footer-description">
+                PEPPOL invoice validation and testing platform for Singapore InvoiceNow compliance.
+            </p>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="footer-bottom">
+            <span th:text="${'© ' + #dates.format(#dates.createNow(), 'yyyy') + ' MarinaLabs. All rights reserved.'}">© 2025 MarinaLabs. All rights reserved.</span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Validation Report - ' + ${validation.fileName}">Validation Report</title>
+    <style>
+        /*
+          wkhtmltopdf renders with an old Qt/WebKit engine: no CSS Grid, no
+          Flexbox, no CSS custom properties (var()). Layout below sticks to
+          display:table / table-row / table-cell and literal colors, the same
+          approach the invoice XSLT stylesheets in resources/stylesheets use.
+        */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            color: #1a1a1a;
+            font-size: 12px;
+            line-height: 1.5;
+            padding: 10px 6px;
+        }
+
+        .dtable {
+            display: table;
+            width: 100%;
+        }
+
+        .drow {
+            display: table-row;
+        }
+
+        .dcell {
+            display: table-cell;
+            vertical-align: top;
+        }
+
+        /* Header */
+        .report-header {
+            padding-bottom: 16px;
+            border-bottom: 2px solid #E5E7EB;
+            margin-bottom: 20px;
+        }
+
+        .brand-text {
+            padding-left: 12px;
+        }
+
+        .report-title {
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .report-subtitle {
+            font-size: 11px;
+            color: #6B7280;
+            margin-top: 2px;
+        }
+
+        .header-meta {
+            text-align: right;
+            font-size: 10px;
+            color: #6B7280;
+        }
+
+        /* Result banner */
+        .result-banner {
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+        }
+
+        .result-banner.valid {
+            background: #E8F9F1;
+            border: 1px solid #10B981;
+        }
+
+        .result-banner.invalid {
+            background: #FDECEC;
+            border: 1px solid #EF4444;
+        }
+
+        .result-banner.error {
+            background: #FEF3E2;
+            border: 1px solid #F59E0B;
+        }
+
+        .result-banner-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #ffffff;
+        }
+
+        .result-banner.valid .result-banner-icon {
+            background: #10B981;
+        }
+
+        .result-banner.invalid .result-banner-icon {
+            background: #EF4444;
+        }
+
+        .result-banner.error .result-banner-icon {
+            background: #F59E0B;
+        }
+
+        .result-banner-text {
+            padding-left: 12px;
+        }
+
+        .result-banner-title {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .result-banner-desc {
+            font-size: 11px;
+            color: #6B7280;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #6B7280;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .section-title.error-title {
+            color: #EF4444;
+        }
+
+        .section-title.warning-title {
+            color: #F59E0B;
+        }
+
+        /* Document info rows */
+        .kv-row {
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .kv-row:nth-child(even) {
+            background: #F8F9FA;
+        }
+
+        .kv-label {
+            width: 34%;
+            padding: 7px 10px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #6B7280;
+            font-weight: bold;
+        }
+
+        .kv-value {
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .kv-value.mono {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 10.5px;
+            font-weight: normal;
+        }
+
+        /* Stat cards */
+        .stats-row .dcell {
+            width: 25%;
+            background: #F8F9FA;
+            padding: 10px;
+            border-right: 4px solid #ffffff;
+        }
+
+        .stats-row .dcell:last-child {
+            border-right: none;
+        }
+
+        .stat-label {
+            font-size: 9.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #6B7280;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .stat-value.error-stat {
+            color: #EF4444;
+        }
+
+        .stat-value.warning-stat {
+            color: #F59E0B;
+        }
+
+        /* Issue cards */
+        .issue-card {
+            border-left: 4px solid #EF4444;
+            background: #FDECEC;
+            border-radius: 6px;
+            padding: 9px 11px;
+            margin-bottom: 7px;
+        }
+
+        .issue-card.issue-warning {
+            border-left-color: #F59E0B;
+            background: #FEF3E2;
+        }
+
+        .issue-severity {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding: 2px 7px;
+            border-radius: 8px;
+            color: #ffffff;
+            background: #EF4444;
+            margin-right: 6px;
+        }
+
+        .issue-card.issue-warning .issue-severity {
+            background: #F59E0B;
+        }
+
+        .issue-category {
+            font-size: 9.5px;
+            color: #6B7280;
+            font-weight: bold;
+            margin-right: 6px;
+        }
+
+        .issue-code {
+            display: inline-block;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9.5px;
+            background: rgba(0, 0, 0, 0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #6B7280;
+        }
+
+        .issue-message {
+            font-size: 11.5px;
+            margin-top: 5px;
+            margin-bottom: 3px;
+        }
+
+        .issue-xpath {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9.5px;
+            color: #6B7280;
+        }
+
+        /* Success message */
+        .success-message {
+            background: #E8F9F1;
+            border: 1px solid #10B981;
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .success-message-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #10B981;
+            color: #ffffff;
+            text-align: center;
+            line-height: 26px;
+            font-weight: bold;
+        }
+
+        .success-message-text {
+            padding-left: 12px;
+        }
+
+        .success-message-title {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .success-message-desc {
+            font-size: 11px;
+            color: #6B7280;
+        }
+
+        /* Log */
+        .log-content {
+            background: #1e1e1e;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9.5px;
+            line-height: 1.6;
+        }
+
+        .log-line {
+            color: #d4d4d4;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .log-error {
+            color: #f48771;
+        }
+
+        .log-warning {
+            color: #dcdcaa;
+        }
+
+        .log-success {
+            color: #4ec9b0;
+        }
+
+        .log-info {
+            color: #569cd6;
+        }
+
+        .log-empty {
+            color: #8a8a8a;
+            font-style: italic;
+        }
+
+        /* Footer */
+        .report-footer {
+            margin-top: 22px;
+            padding-top: 12px;
+            border-top: 1px solid #E5E7EB;
+            font-size: 9.5px;
+            color: #6B7280;
+        }
+
+        .report-footer .dcell:last-child {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<div class="report-header dtable">
+    <div class="drow">
+        <div class="dcell">
+            <div class="dtable">
+                <div class="drow">
+                    <div class="dcell" style="width:44px;">
+                        <!-- Simplified from static/favicon.svg: that file wraps its icon in a
+                             foreignObject with a computed-style HTML/flexbox tree, which
+                             wkhtmltopdf's WebKit build can't render. This keeps only the plain
+                             SVG shapes (rounded square + Lucide flask-conical icon paths). -->
+                        <svg width="36" height="36" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="600" height="600" rx="80" ry="80" fill="#EE2536"/>
+                            <svg x="100" y="100" width="400" height="400" viewBox="0 0 24 24"
+                                 fill="none" stroke="#ffffff" stroke-width="2.3"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/>
+                                <path d="M8.5 2h7"/>
+                                <path d="M7 16h10"/>
+                            </svg>
+                        </svg>
+                    </div>
+                    <div class="dcell brand-text">
+                        <div class="report-title">Validation Report</div>
+                        <div class="report-subtitle" th:text="${validation.fileName}">document.xml</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dcell header-meta">
+            <div>Generated <span th:text="${generatedAt}">-</span></div>
+            <div th:text="'Validation ID: ' + ${validation.validationId}">Validation ID: -</div>
+        </div>
+    </div>
+</div>
+
+<div class="result-banner dtable"
+     th:classappend="${validation.result == 'VALID' ? 'valid' : (validation.result == 'INVALID' ? 'invalid' : 'error')}">
+    <div class="drow">
+        <div class="dcell" style="width:40px;">
+            <div class="result-banner-icon">
+                <span th:if="${validation.result == 'VALID'}">&#10003;</span>
+                <span th:if="${validation.result == 'INVALID'}">&#10007;</span>
+                <span th:if="${validation.result != 'VALID' and validation.result != 'INVALID'}">!</span>
+            </div>
+        </div>
+        <div class="dcell result-banner-text">
+            <div class="result-banner-title"
+                 th:text="${validation.result == 'VALID' ? 'Validation Successful' : (validation.result == 'INVALID' ? 'Validation Failed' : 'Validation Error')}">
+                Validation Result
+            </div>
+            <div class="result-banner-desc"
+                 th:text="${validation.result == 'VALID' ? 'Document passed all validation checks' : (validation.result == 'INVALID' ? 'Document has validation errors' : 'An error occurred during validation')}">
+                Description
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <div class="section-title">Document Information</div>
+    <div class="dtable">
+        <div class="drow kv-row">
+            <div class="dcell kv-label">Validation ID</div>
+            <div class="dcell kv-value mono" th:text="${validation.validationId}">-</div>
+        </div>
+        <div class="drow kv-row" th:if="${validation.correlationId != null}">
+            <div class="dcell kv-label">Correlation ID</div>
+            <div class="dcell kv-value mono" th:text="${validation.correlationId}">-</div>
+        </div>
+        <div class="drow kv-row">
+            <div class="dcell kv-label">File Name</div>
+            <div class="dcell kv-value" th:text="${validation.fileName}">-</div>
+        </div>
+        <div class="drow kv-row">
+            <div class="dcell kv-label">File Size</div>
+            <div class="dcell kv-value" th:text="${validation.fileSizeFormatted}">-</div>
+        </div>
+        <div class="drow kv-row">
+            <div class="dcell kv-label">Document Type</div>
+            <div class="dcell kv-value" th:text="${validation.documentType}">-</div>
+        </div>
+        <div class="drow kv-row">
+            <div class="dcell kv-label">Document Profile</div>
+            <div class="dcell kv-value" th:text="${validation.documentProfile}">-</div>
+        </div>
+        <div class="drow kv-row">
+            <div class="dcell kv-label">Validated At</div>
+            <div class="dcell kv-value" th:text="${validation.createdAtFormatted}">-</div>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <div class="section-title">Validation Summary</div>
+    <div class="dtable stats-row">
+        <div class="drow">
+            <div class="dcell">
+                <div class="stat-label">Status</div>
+                <div class="stat-value" th:text="${validation.result}">-</div>
+            </div>
+            <div class="dcell">
+                <div class="stat-label">Errors</div>
+                <div class="stat-value error-stat" th:text="${validation.errorCount}">0</div>
+            </div>
+            <div class="dcell">
+                <div class="stat-label">Warnings</div>
+                <div class="stat-value warning-stat" th:text="${validation.warningCount}">0</div>
+            </div>
+            <div class="dcell">
+                <div class="stat-label">Processing Time</div>
+                <div class="stat-value" th:text="${validation.processingTimeMs} + 'ms'">0ms</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section" th:if="${validation.hasErrors}">
+    <div class="section-title error-title" th:text="'Errors (' + ${validation.errors.size()} + ')'">Errors</div>
+    <div th:each="error : ${validation.errors}" class="issue-card">
+        <div>
+            <span class="issue-severity" th:text="${error.severity}">ERROR</span>
+            <span class="issue-category" th:if="${error.category != null}"
+                  th:text="${#strings.replace(error.category,'_',' ')}">CATEGORY</span>
+            <span class="issue-code" th:if="${error.errorCode != null}" th:text="${error.errorCode}">CODE</span>
+        </div>
+        <div class="issue-message" th:text="${error.message}">Error message</div>
+        <div class="issue-xpath" th:if="${error.xpath != null}" th:text="'XPath: ' + ${error.xpath}">XPath</div>
+    </div>
+</div>
+
+<div class="section" th:if="${validation.hasWarnings}">
+    <div class="section-title warning-title" th:text="'Warnings (' + ${validation.warnings.size()} + ')'">Warnings
+    </div>
+    <div th:each="warning : ${validation.warnings}" class="issue-card issue-warning">
+        <div>
+            <span class="issue-severity" th:text="${warning.severity}">WARNING</span>
+            <span class="issue-category" th:if="${warning.category != null}"
+                  th:text="${#strings.replace(warning.category,'_',' ')}">CATEGORY</span>
+            <span class="issue-code" th:if="${warning.errorCode != null}" th:text="${warning.errorCode}">CODE</span>
+        </div>
+        <div class="issue-message" th:text="${warning.message}">Warning message</div>
+        <div class="issue-xpath" th:if="${warning.xpath != null}" th:text="'XPath: ' + ${warning.xpath}">XPath
+        </div>
+    </div>
+</div>
+
+<div class="section" th:if="${validation.isValid and !validation.hasErrors and !validation.hasWarnings}">
+    <div class="success-message dtable">
+        <div class="drow">
+            <div class="dcell" style="width:36px;">
+                <div class="success-message-icon">&#10003;</div>
+            </div>
+            <div class="dcell success-message-text">
+                <div class="success-message-title">Document Valid</div>
+                <div class="success-message-desc">Your document passed all validation checks successfully.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <div class="section-title">Validation Log</div>
+    <div class="log-content">
+        <div th:if="${#lists.isEmpty(logLines)}" class="log-empty">No log available for this validation</div>
+        <div class="log-line" th:each="line : ${logLines}" th:classappend="${line.cssClass}"
+             th:text="${line.text}">log line
+        </div>
+    </div>
+</div>
+
+<div class="report-footer dtable">
+    <div class="drow">
+        <div class="dcell">Generated by Marina Labs</div>
+        <div class="dcell" th:text="${generatedAt}">-</div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Build outputs and local tooling, never needed in the image
+target/
+node/
+node_modules/
+logs/
+keys/
+.git/
+.idea/
+.vscode/
+*.iml
+
+# Secrets must never enter the build context: application-local.properties sits
+# inside src/ and would otherwise be baked into the jar by `COPY src ./src`.
+src/main/resources/application-local.properties
+.env

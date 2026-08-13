@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Settings Modal</title>
+</head>
+<body>
+<!-- ============================================ -->
+<!-- SETTINGS MODAL -->
+<!-- ============================================ -->
+<th:block th:fragment="settingsModal">
+    <div id="settingsModal" class="modal">
+        <div class="modal-content settings-modal-content">
+            <!-- Header -->
+            <div class="modal-header">
+                <div class="header-content">
+                    <div class="result-icon warning-icon">
+                        <i class="mdi mdi-cog"></i>
+                    </div>
+                    <div class="header-text">
+                        <h2 class="modal-title">Settings</h2>
+                        <p class="modal-subtitle">Manage your account, usage and beta access</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" onclick="closeSettingsModal()">
+                    <i class="mdi mdi-close"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="settings-body">
+                <!-- Sidebar -->
+                <nav class="settings-sidebar">
+                    <button type="button" class="settings-nav-item active" data-tab="general" onclick="showSettingsTab('general', this)">
+                        <i class="mdi mdi-account-circle-outline"></i>
+                        General
+                    </button>
+                    <button type="button" class="settings-nav-item" data-tab="limits" onclick="showSettingsTab('limits', this)">
+                        <i class="mdi mdi-gauge"></i>
+                        Limits
+                    </button>
+                    <button type="button" class="settings-nav-item" data-tab="beta-keys" th:if="${user.role.name() == 'SUPER_ADMIN'}" onclick="showSettingsTab('beta-keys', this)">
+                        <i class="mdi mdi-key-chain-variant"></i>
+                        Beta Keys
+                    </button>
+                </nav>
+
+                <!-- Content -->
+                <div class="settings-content">
+
+                    <!-- ============ GENERAL ============ -->
+                    <div id="settingsPanelGeneral" class="settings-panel active">
+                        <div class="settings-profile-card">
+                            <div class="settings-avatar" th:text="${#strings.toUpperCase(#strings.substring(user.username, 0, 1))}">M</div>
+                            <div class="settings-profile-info">
+                                <h3 th:text="${user.username}">username</h3>
+                                <p th:text="${user.email}">user@example.com</p>
+                            </div>
+                            <span class="dropdown-plan-badge badge-paid" th:if="${user.role.name() == 'SUPER_ADMIN'}">Admin</span>
+                        </div>
+
+                        <div class="settings-detail-list">
+                            <div class="settings-detail-row">
+                                <span class="settings-detail-label"><i class="mdi mdi-shield-account-outline"></i> Role</span>
+                                <span class="settings-detail-value" th:text="${user.role.name() == 'SUPER_ADMIN' ? 'Super Admin' : 'User'}">User</span>
+                            </div>
+                            <div class="settings-detail-row">
+                                <span class="settings-detail-label"><i class="mdi mdi-email-check-outline"></i> Email Status</span>
+                                <span class="status-badge" th:classappend="${user.emailVerified ? 'status-success' : 'status-error'}" th:text="${user.emailVerified ? 'Verified' : 'Unverified'}">Verified</span>
+                            </div>
+                            <div class="settings-detail-row">
+                                <span class="settings-detail-label"><i class="mdi mdi-calendar-account-outline"></i> Member Since</span>
+                                <span class="settings-detail-value" th:text="${#temporals.format(user.createdAt, 'MMM dd, yyyy')}">Jan 15, 2024</span>
+                            </div>
+                            <div class="settings-detail-row" th:if="${user.lastLoginAt != null}">
+                                <span class="settings-detail-label"><i class="mdi mdi-login-variant"></i> Last Login</span>
+                                <span class="settings-detail-value" th:text="${#temporals.format(user.lastLoginAt, 'MMM dd, yyyy HH:mm')}">Jan 16, 2024</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ LIMITS ============ -->
+                    <div id="settingsPanelLimits" class="settings-panel">
+                        <div class="settings-limits-grid">
+                            <!-- Validations Meter -->
+                            <div class="gauge-card gauge-card-validation">
+                                <div class="gauge-header">
+                                    <h3>Invoice Validations</h3>
+                                    <span class="gauge-badge gauge-badge-validation">
+                                        <i class="mdi mdi-file-check"></i>
+                                    </span>
+                                </div>
+                                <div class="meter">
+                                    <div class="meter-value-row">
+                                        <span class="meter-value" th:text="${usage.validationsUsed}">0</span>
+                                        <span class="meter-limit" th:text="${usage.unlimited ? 'Unlimited' : '/ ' + usage.validationsLimit}">/ 100</span>
+                                    </div>
+                                    <div class="meter-track meter-track-validation">
+                                        <div class="meter-fill meter-fill-validation"
+                                             th:attr="data-percentage=${usage.unlimited ? 100 : (usage.validationsLimit > 0 ? (usage.validationsUsed * 100.0 / usage.validationsLimit) : 0)}"></div>
+                                    </div>
+                                    <p class="meter-caption">
+                                        <span th:if="${!usage.unlimited}" th:text="${usage.validationsRemaining} + ' remaining this month'">80 remaining this month</span>
+                                        <span th:if="${usage.unlimited}">No monthly limit</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Conversions Meter -->
+                            <div class="gauge-card gauge-card-pdf">
+                                <div class="gauge-header">
+                                    <h3>PDF Conversions</h3>
+                                    <span class="gauge-badge gauge-badge-pdf">
+                                        <i class="mdi mdi-file-pdf-box"></i>
+                                    </span>
+                                </div>
+                                <div class="meter">
+                                    <div class="meter-value-row">
+                                        <span class="meter-value" th:text="${usage.conversionsUsed}">0</span>
+                                        <span class="meter-limit" th:text="${usage.unlimited ? 'Unlimited' : '/ ' + usage.conversionsLimit}">/ 500</span>
+                                    </div>
+                                    <div class="meter-track meter-track-pdf">
+                                        <div class="meter-fill meter-fill-pdf"
+                                             th:attr="data-percentage=${usage.unlimited ? 100 : (usage.conversionsLimit > 0 ? (usage.conversionsUsed * 100.0 / usage.conversionsLimit) : 0)}"></div>
+                                    </div>
+                                    <p class="meter-caption">
+                                        <span th:if="${!usage.unlimited}" th:text="${usage.conversionsRemaining} + ' remaining this month'">420 remaining this month</span>
+                                        <span th:if="${usage.unlimited}">No monthly limit</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ BETA KEYS (SUPER_ADMIN) ============ -->
+                    <div id="settingsPanelBetaKeys" class="settings-panel" th:if="${user.role.name() == 'SUPER_ADMIN'}">
+                        <div class="info-banner">
+                            <div class="info-banner-icon">
+                                <i class="mdi mdi-information-outline"></i>
+                            </div>
+                            <div class="info-banner-content">
+                                <strong>Closed Beta Registration</strong>
+                                <p>
+                                    Controlled by <code>marina.beta.enabled</code>. Currently
+                                    <span id="settingsBetaStatus" class="status-badge" th:classappend="${betaEnabled ? 'status-success' : 'status-inactive'}" th:text="${betaEnabled ? 'ON - keys required to register' : 'OFF - anyone can register'}">OFF</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="settings-beta-generate">
+                            <div>
+                                <label class="form-label" for="settingsBetaCount">Generate keys</label>
+                                <p class="form-help" style="margin:2px 0 0 0;">Single-use invite keys for closed-beta registration</p>
+                            </div>
+                            <div class="settings-beta-generate-controls">
+                                <input type="number" id="settingsBetaCount" class="form-input" value="1" min="1" max="100">
+                                <button type="button" class="btn btn-primary" id="settingsBetaGenerateBtn" onclick="generateBetaKeys()">
+                                    <i class="mdi mdi-plus"></i> Generate
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="settingsBetaKeysList" class="settings-beta-keys-list"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<!-- ============================================ -->
+<!-- SETTINGS MODAL SCRIPT -->
+<!-- ============================================ -->
+<th:block th:fragment="settingsModalScript">
+    <script th:inline="javascript">
+        (function () {
+            const csrfToken = /*[[${_csrf.token}]]*/ "";
+            const csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+            let betaKeysLoaded = false;
+
+            function jsonHeaders() {
+                const headers = { 'Content-Type': 'application/json' };
+                if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
+                return headers;
+            }
+
+            window.showSettingsModal = function (tab) {
+                document.getElementById('settingsModal').style.display = 'flex';
+                showSettingsTab(tab || 'general');
+            };
+
+            window.closeSettingsModal = function () {
+                document.getElementById('settingsModal').style.display = 'none';
+            };
+
+            window.showSettingsTab = function (tabName, btnEl) {
+                document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+
+                const panelId = 'settingsPanel' + tabName.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+                const panel = document.getElementById(panelId);
+                if (panel) panel.classList.add('active');
+
+                const btn = btnEl || document.querySelector('.settings-nav-item[data-tab="' + tabName + '"]');
+                if (btn) btn.classList.add('active');
+
+                if (tabName === 'limits') {
+                    animateSettingsMeters();
+                } else if (tabName === 'beta-keys') {
+                    loadBetaKeys();
+                }
+            };
+
+            function animateSettingsMeters() {
+                document.querySelectorAll('#settingsPanelLimits .meter-fill').forEach(fill => {
+                    const percentage = Math.min(100, parseFloat(fill.getAttribute('data-percentage') || 0));
+                    fill.style.width = '0%';
+                    setTimeout(() => { fill.style.width = percentage + '%'; }, 50);
+                });
+            }
+
+            async function loadBetaKeys() {
+                const list = document.getElementById('settingsBetaKeysList');
+                if (!list) return;
+                if (!betaKeysLoaded) {
+                    list.innerHTML = '<div class="settings-beta-empty">Loading keys…</div>';
+                }
+                try {
+                    const resp = await fetch('/api/admin/beta-keys');
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+                    betaKeysLoaded = true;
+                    renderBetaKeys(data.keys || []);
+                } catch (e) {
+                    list.innerHTML = '<div class="settings-beta-empty">Failed to load beta keys.</div>';
+                }
+            }
+            window.loadBetaKeys = loadBetaKeys;
+
+            window.generateBetaKeys = async function () {
+                const btn = document.getElementById('settingsBetaGenerateBtn');
+                const count = parseInt(document.getElementById('settingsBetaCount').value, 10) || 1;
+                btn.disabled = true;
+                try {
+                    const resp = await fetch('/api/admin/beta-keys', {
+                        method: 'POST',
+                        headers: jsonHeaders(),
+                        body: JSON.stringify({ count: count })
+                    });
+                    if (resp.ok) {
+                        betaKeysLoaded = false;
+                        loadBetaKeys();
+                    } else {
+                        const err = await resp.json().catch(() => ({}));
+                        alert(err.message || 'Failed to generate beta keys');
+                    }
+                } finally {
+                    btn.disabled = false;
+                }
+            };
+
+            window.deleteBetaKey = async function (id) {
+                if (!confirm('Delete this unused beta key? This cannot be undone.')) return;
+                try {
+                    const resp = await fetch('/api/admin/beta-keys/' + id, {
+                        method: 'DELETE',
+                        headers: jsonHeaders()
+                    });
+                    if (resp.ok) {
+                        betaKeysLoaded = false;
+                        loadBetaKeys();
+                    } else {
+                        const err = await resp.json().catch(() => ({}));
+                        alert(err.message || 'Failed to delete beta key');
+                    }
+                } catch (e) { /* ignore */ }
+            };
+
+            window.copySettingsBetaKey = function (key, el) {
+                navigator.clipboard.writeText(key).then(() => {
+                    const original = el.innerHTML;
+                    el.innerHTML = '<i class="mdi mdi-check"></i>';
+                    setTimeout(() => { el.innerHTML = original; }, 1200);
+                });
+            };
+
+            function renderBetaKeys(keys) {
+                const list = document.getElementById('settingsBetaKeysList');
+                if (!keys.length) {
+                    list.innerHTML = '<div class="settings-beta-empty">No keys yet, generate some to invite people.</div>';
+                    return;
+                }
+                list.innerHTML = '';
+                for (const k of keys) {
+                    const row = document.createElement('div');
+                    row.className = 'settings-beta-key-row' + (k.used ? ' settings-beta-key-used' : '');
+
+                    const keySpan = document.createElement('code');
+                    keySpan.className = 'settings-beta-key-value';
+                    keySpan.textContent = k.keyValue;
+                    row.appendChild(keySpan);
+
+                    const status = document.createElement('span');
+                    status.className = 'settings-beta-key-status';
+                    status.textContent = k.used ? ('used by ' + (k.usedByUsername || 'unknown')) : 'available';
+                    row.appendChild(status);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'settings-beta-key-actions';
+
+                    if (!k.used) {
+                        const copyBtn = document.createElement('button');
+                        copyBtn.type = 'button';
+                        copyBtn.className = 'btn-icon';
+                        copyBtn.title = 'Copy key';
+                        copyBtn.innerHTML = '<i class="mdi mdi-content-copy"></i>';
+                        copyBtn.onclick = () => copySettingsBetaKey(k.keyValue, copyBtn);
+                        actions.appendChild(copyBtn);
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'btn-icon btn-danger';
+                        delBtn.title = 'Delete key';
+                        delBtn.innerHTML = '<i class="mdi mdi-trash-can-outline"></i>';
+                        delBtn.onclick = () => deleteBetaKey(k.id);
+                        actions.appendChild(delBtn);
+                    }
+                    row.appendChild(actions);
+
+                    list.appendChild(row);
+                }
+            }
+
+            // Close modal when clicking outside
+            document.getElementById('settingsModal')?.addEventListener('click', function (e) {
+                if (e.target === this) closeSettingsModal();
+            });
+        })();
+    </script>
+</th:block>
+</body>
+</html>

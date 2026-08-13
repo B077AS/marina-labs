@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout}">
+<head>
+    <title>API Reference - MarinaLabs</title>
+    <link rel="stylesheet" th:href="@{/css/docs.css}">
+</head>
+<body>
+<div layout:fragment="content">
+<div class="docs-shell">
+
+    <button type="button" class="docs-menu-toggle" id="docsMenuToggle" aria-label="Open contents" aria-expanded="false" aria-controls="docsSidebar">
+        <i class="mdi mdi-menu"></i>
+        <span class="docs-menu-toggle-label">Contents</span>
+    </button>
+    <div class="docs-backdrop" id="docsBackdrop"></div>
+
+    <!-- ============================================ -->
+    <!-- SIDEBAR -->
+    <!-- ============================================ -->
+    <aside class="docs-sidebar" id="docsSidebar">
+        <div class="docs-sidebar-header">
+            <span class="docs-sidebar-title">Contents</span>
+            <button type="button" class="docs-sidebar-close" id="docsSidebarClose" aria-label="Close contents">
+                <i class="mdi mdi-close"></i>
+            </button>
+        </div>
+        <nav class="docs-nav">
+            <div class="docs-nav-group">
+                <div class="docs-nav-group-title">Get Started</div>
+                <a href="#introduction" class="docs-nav-link"><i class="mdi mdi-rocket-launch"></i>Introduction</a>
+                <a href="#authentication" class="docs-nav-link"><i class="mdi mdi-shield-check-outline"></i>Authentication</a>
+                <a href="#rate-limits" class="docs-nav-link"><i class="mdi mdi-speedometer"></i>Rate Limits</a>
+                <a href="#errors" class="docs-nav-link"><i class="mdi mdi-alert-circle-outline"></i>Errors</a>
+            </div>
+
+            <div class="docs-nav-group">
+                <div class="docs-nav-group-title">Invoice Validation</div>
+                <a href="#validate-invoice" class="docs-nav-link"><span class="docs-nav-method docs-method-post">POST</span>Validate an invoice</a>
+                <a href="#validate-bulk" class="docs-nav-link"><span class="docs-nav-method docs-method-post">POST</span>Validate a batch (ZIP)</a>
+                <a href="#validation-log" class="docs-nav-link"><span class="docs-nav-method docs-method-get">GET</span>Retrieve a result</a>
+            </div>
+
+            <div class="docs-nav-group">
+                <div class="docs-nav-group-title">PDF Generation</div>
+                <a href="#generate-pdf" class="docs-nav-link"><span class="docs-nav-method docs-method-post">POST</span>Convert to PDF</a>
+            </div>
+
+            <div class="docs-nav-group">
+                <div class="docs-nav-group-title">Reference</div>
+                <a href="#objects" class="docs-nav-link"><i class="mdi mdi-table"></i>Response Objects</a>
+            </div>
+
+            <div class="docs-nav-group">
+                <div class="docs-nav-group-title">Resources</div>
+                <a th:href="@{/swagger-ui/index.html}" target="_blank" rel="noopener" class="docs-nav-link docs-nav-external"><i class="mdi mdi-api"></i>Swagger / OpenAPI<i class="mdi mdi-open-in-new docs-nav-external-icon"></i></a>
+                <a th:href="@{/dashboard/api-keys}" class="docs-nav-link"><i class="mdi mdi-key-outline"></i>Manage API Keys</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- ============================================ -->
+    <!-- MAIN CONTENT -->
+    <!-- ============================================ -->
+    <div class="docs-content">
+        <div class="docs-content-inner">
+
+            <!-- Hero -->
+            <div class="docs-hero">
+                <span class="badge">Service API &middot; v1.0.0</span>
+                <h1 class="docs-title">Marina Labs API Reference</h1>
+                <p class="docs-subtitle">
+                    Validate Singapore PEPPOL / InvoiceNow documents and generate invoice PDFs directly from your
+                    own systems, using the same validation engine that powers the Marina Labs dashboard, exposed
+                    as a small set of synchronous HTTP endpoints.
+                </p>
+                <div class="docs-hero-actions">
+                    <a th:href="@{/swagger-ui/index.html}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+                        <i class="mdi mdi-open-in-new"></i> Try it in Swagger
+                    </a>
+                    <a th:if="${isAuthenticated}" th:href="@{/dashboard/api-keys}" class="btn btn-secondary btn-lg">Get a service key</a>
+                    <a th:unless="${isAuthenticated}" th:href="@{/register}" class="btn btn-secondary btn-lg">Get a service key</a>
+                </div>
+                <div class="docs-base-url">
+                    <span class="docs-base-url-label">Base URL</span>
+                    <code><span th:text="${baseUrl}"></span></code>
+                </div>
+            </div>
+
+            <!-- ============================================ -->
+            <!-- INTRODUCTION -->
+            <!-- ============================================ -->
+            <section id="introduction" class="docs-section">
+                <h2>Introduction</h2>
+                <p>
+                    The Service API is a small, synchronous REST API that lets you run the same PEPPOL /
+                    InvoiceNow validation and PDF rendering engine used by the Marina Labs dashboard from your
+                    own backend, CI pipeline, or ERP integration. There is no async job queue or webhook to
+                    poll; every request returns its result directly in the response body.
+                </p>
+                <p>Four endpoints cover the whole surface area:</p>
+                <div class="docs-summary-grid">
+                    <a href="#validate-invoice" class="docs-summary-card">
+                        <span class="docs-nav-method docs-method-post">POST</span>
+                        <div>
+                            <h4>Validate a single invoice</h4>
+                            <p>Run one XML document through schema, UBL, PEPPOL and PINT-SG checks.</p>
+                        </div>
+                    </a>
+                    <a href="#validate-bulk" class="docs-summary-card">
+                        <span class="docs-nav-method docs-method-post">POST</span>
+                        <div>
+                            <h4>Validate a batch (ZIP)</h4>
+                            <p>Validate every XML file inside an archive in a single call.</p>
+                        </div>
+                    </a>
+                    <a href="#validation-log" class="docs-summary-card">
+                        <span class="docs-nav-method docs-method-get">GET</span>
+                        <div>
+                            <h4>Retrieve a validation result</h4>
+                            <p>Look up the full log of a past validation by ID or correlation ID.</p>
+                        </div>
+                    </a>
+                    <a href="#generate-pdf" class="docs-summary-card">
+                        <span class="docs-nav-method docs-method-post">POST</span>
+                        <div>
+                            <h4>Convert to PDF</h4>
+                            <p>Render an invoice XML into a formatted, human-readable PDF.</p>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ============================================ -->
+            <!-- AUTHENTICATION -->
+            <!-- ============================================ -->
+            <section id="authentication" class="docs-section">
+                <h2>Authentication</h2>
+                <p>Every request must carry a <strong>service key</strong> in the <code>X-API-Key</code> header:</p>
+
+                <div class="docs-code-block">
+                    <div class="docs-code-block-bar">
+                        <span class="docs-code-lang">Header</span>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <pre><code data-lang="bash">X-API-Key: ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code></pre>
+                </div>
+
+                <p>Requests with a missing or invalid key are rejected with <span class="docs-status docs-status-4xx">401 Unauthorized</span> before any business logic runs.</p>
+
+                <h3>Getting a key</h3>
+                <ol class="docs-steps">
+                    <li>Sign in to the dashboard and open <strong>API Keys</strong>.</li>
+                    <li>Create a <strong>Service Key</strong> and copy it immediately; it cannot be retrieved again.</li>
+                    <li>Send it as <code>X-API-Key</code> on any endpoint on this page.</li>
+                </ol>
+
+                <div class="docs-callout docs-callout-warning">
+                    <i class="mdi mdi-alert"></i>
+                    <div>
+                        <strong>Keys are shown once</strong>
+                        <p>Service keys are prefixed <code>ml_svc_</code> and displayed in full only at creation time. Store the value securely and revoke it immediately if it's ever exposed.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================ -->
+            <!-- RATE LIMITS -->
+            <!-- ============================================ -->
+            <section id="rate-limits" class="docs-section">
+                <h2>Rate Limits</h2>
+                <p>
+                    Each account has a flat monthly allowance, metered separately for validations and PDF
+                    conversions. Once exhausted, affected endpoints return
+                    <span class="docs-status docs-status-4xx">429 Too Many Requests</span> until counters reset
+                    at <strong>03:00 server time on the 1st of the month</strong>.
+                </p>
+                <div class="docs-callout docs-callout-info">
+                    <i class="mdi mdi-information-outline"></i>
+                    <div>
+                        <strong>Check current usage</strong>
+                        <p>Your remaining validations and conversions for the month are shown live on the <a th:href="@{/dashboard}">Dashboard</a>.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================ -->
+            <!-- ERRORS -->
+            <!-- ============================================ -->
+            <section id="errors" class="docs-section">
+                <h2>Errors</h2>
+                <p>Every failure returns the same JSON shape, regardless of endpoint:</p>
+
+                <div class="docs-code-block">
+                    <div class="docs-code-block-bar">
+                        <span class="docs-code-lang">JSON</span>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <pre><code data-lang="json">{
+  "message": "Only XML files are supported",
+  "error": "Bad Request",
+  "status": 400,
+  "timestamp": "2026-08-12T09:41:00"
+}</code></pre>
+                </div>
+
+                <table class="docs-table">
+                    <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="docs-status docs-status-4xx">400</span></td><td>The request body, file, or a query parameter is missing or malformed.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">401</span></td><td>The <code>X-API-Key</code> header is missing or does not match an active service key.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">404</span></td><td>No resource matches the given identifier for the authenticated account.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">413</span></td><td>The uploaded file or archive exceeds the 15MB size limit.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">429</span></td><td>The account's monthly allowance for that operation has been used up.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ============================================ -->
+            <!-- INVOICE VALIDATION -->
+            <!-- ============================================ -->
+            <div class="docs-tag-divider">
+                <div class="docs-tag-icon"><i class="mdi mdi-file-xml-box"></i></div>
+                <div>
+                    <h2>Invoice Validation</h2>
+                    <p>Validate individual or batched PEPPOL / InvoiceNow XML documents against schema, UBL structure, PEPPOL, and Singapore PINT-SG / IRAS InvoiceNow rules.</p>
+                </div>
+            </div>
+
+            <!-- Validate a single invoice -->
+            <section id="validate-invoice" class="docs-endpoint">
+                <div class="docs-endpoint-header">
+                    <span class="docs-method-badge docs-method-post">POST</span>
+                    <code class="docs-endpoint-path">/api/service/validation/invoice</code>
+                </div>
+                <h3>Validate a single invoice</h3>
+                <p>
+                    Validates one PEPPOL / InvoiceNow XML document (invoice, credit note, order, and related
+                    message types) against XML schema, UBL structure, PEPPOL business rules, and the
+                    Singapore-specific PINT-SG / IRAS InvoiceNow (Corner 5) rules.
+                </p>
+                <p>
+                    The document type and profile are detected automatically from the XML content, so there is
+                    no need to declare them up front. A <span class="docs-status docs-status-2xx">200</span>
+                    response means validation <em>ran successfully</em>; check the <code>result</code> field to
+                    see whether the document itself passed.
+                </p>
+
+                <h4>Parameters</h4>
+                <table class="docs-table docs-params-table">
+                    <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>file</code></td><td>form-data (file)</td><td>Yes</td><td>The invoice/document XML file to validate.</td></tr>
+                        <tr><td><code>correlationId</code></td><td>form-data (string)</td><td>No</td><td>Optional caller-supplied reference. Echoed back in the response and usable later via <code>idType=correlationId</code> on the log lookup endpoint.</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Request</h4>
+                <div class="docs-code-tabs" data-group="validate-invoice-req">
+                    <div class="docs-tab-bar">
+                        <div class="docs-tab-buttons">
+                            <button class="docs-tab-btn active" data-tab="curl">cURL</button>
+                            <button class="docs-tab-btn" data-tab="javascript">JavaScript</button>
+                            <button class="docs-tab-btn" data-tab="python">Python</button>
+                            <button class="docs-tab-btn" data-tab="java">Java</button>
+                        </div>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <div class="docs-tab-panel active" data-tab="curl">
+<pre><code data-lang="bash">curl -X POST <span th:text="${baseUrl}"></span>/api/service/validation/invoice \
+  -H "X-API-Key: ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+  -F "file=@invoice.xml" \
+  -F "correlationId=ORD-2026-00931"</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="javascript">
+<pre><code data-lang="javascript">const form = new FormData();
+form.append('file', fileInput.files[0]);
+form.append('correlationId', 'ORD-2026-00931');
+
+const response = await fetch('<span th:text="${baseUrl}"></span>/api/service/validation/invoice', {
+  method: 'POST',
+  headers: { 'X-API-Key': 'ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
+  body: form
+});
+
+const result = await response.json();</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="python">
+<pre><code data-lang="python">import requests
+
+headers = {'X-API-Key': 'ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+with open('invoice.xml', 'rb') as f:
+    response = requests.post(
+        '<span th:text="${baseUrl}"></span>/api/service/validation/invoice',
+        headers=headers,
+        files={'file': f},
+        data={'correlationId': 'ORD-2026-00931'}
+    )
+
+result = response.json()</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="java">
+<pre><code data-lang="java">Path file = Path.of("invoice.xml");
+String boundary = "MarinaLabsBoundary" + System.currentTimeMillis();
+
+ByteArrayOutputStream body = new ByteArrayOutputStream();
+body.write(("--" + boundary + "\r\n" +
+        "Content-Disposition: form-data; name=\"file\"; filename=\"" + file.getFileName() + "\"\r\n" +
+        "Content-Type: application/xml\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+body.write(Files.readAllBytes(file));
+body.write(("\r\n--" + boundary + "\r\n" +
+        "Content-Disposition: form-data; name=\"correlationId\"\r\n\r\n" +
+        "ORD-2026-00931\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+
+HttpClient client = HttpClient.newHttpClient();
+HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("<span th:text="${baseUrl}"></span>/api/service/validation/invoice"))
+        .header("X-API-Key", "ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+        .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+        .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+        .build();
+
+HttpResponse&lt;String&gt; response = client.send(request, HttpResponse.BodyHandlers.ofString());</code></pre>
+                    </div>
+                </div>
+
+                <h4>Response <span class="docs-status docs-status-2xx">200 OK</span></h4>
+                <table class="docs-table">
+                    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>filename</code></td><td>string</td><td>Original filename as uploaded.</td></tr>
+                        <tr><td><code>validationId</code></td><td>string (UUID)</td><td>Internal ID for this validation. Use it to retrieve the full log later.</td></tr>
+                        <tr><td><code>correlationId</code></td><td>string | null</td><td>Echo of the caller-supplied <code>correlationId</code>, if provided.</td></tr>
+                        <tr><td><code>documentType</code></td><td>string</td><td>Detected document type, or <code>UNKNOWN</code>. See <a href="#objects">Response Objects</a>.</td></tr>
+                        <tr><td><code>documentProfile</code></td><td>string</td><td>Detected PEPPOL / PINT-SG document profile, or <code>UNKNOWN</code>.</td></tr>
+                        <tr><td><code>result</code></td><td>string</td><td><code>VALID</code>, <code>INVALID</code>, or <code>ERROR</code>.</td></tr>
+                        <tr><td><code>errorCount</code></td><td>integer</td><td>Number of blocking rule violations found.</td></tr>
+                        <tr><td><code>warningCount</code></td><td>integer</td><td>Number of non-blocking warnings found.</td></tr>
+                        <tr><td><code>processingTimeMs</code></td><td>integer</td><td>Server-side processing time, in milliseconds.</td></tr>
+                        <tr><td><code>errors</code></td><td>array&lt;Error object&gt;</td><td>Every rule violation and warning raised. Empty when <code>result</code> is <code>VALID</code>. See <a href="#objects">Response Objects</a>.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="docs-code-tabs" data-group="validate-invoice-res">
+                    <div class="docs-tab-bar">
+                        <div class="docs-tab-buttons">
+                            <button class="docs-tab-btn active" data-tab="valid">Valid document</button>
+                            <button class="docs-tab-btn" data-tab="invalid">Invalid document</button>
+                        </div>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <div class="docs-tab-panel active" data-tab="valid">
+<pre><code data-lang="json">{
+  "filename": "invoice-2026-08.xml",
+  "validationId": "8f14e45f-ceea-467e-add8-3f4054942e28",
+  "correlationId": "ORD-2026-00931",
+  "documentType": "INVOICE",
+  "documentProfile": "PINT_SG_BILLING",
+  "result": "VALID",
+  "errorCount": 0,
+  "warningCount": 1,
+  "processingTimeMs": 184,
+  "errors": [
+    {
+      "severity": "WARNING",
+      "category": "GST_VALIDATION",
+      "errorCode": "BR-SG-08",
+      "message": "Supplier GST registration number is present but buyer is not GST registered",
+      "xpath": "/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID"
+    }
+  ]
+}</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="invalid">
+<pre><code data-lang="json">{
+  "filename": "credit-note-0231.xml",
+  "validationId": "3f29a7c1-9e3d-4b7a-8c2e-6a1d5f9b7e02",
+  "correlationId": null,
+  "documentType": "CREDIT_NOTE",
+  "documentProfile": "PINT_SG_BILLING",
+  "result": "INVALID",
+  "errorCount": 2,
+  "warningCount": 0,
+  "processingTimeMs": 142,
+  "errors": [
+    {
+      "severity": "ERROR",
+      "category": "PEPPOL_RULES",
+      "errorCode": "BR-CO-25",
+      "message": "A payable amount (BT-115) below zero requires an invoice type code (BT-3) that supports negative amounts",
+      "xpath": "/Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount"
+    },
+    {
+      "severity": "ERROR",
+      "category": "CALCULATION",
+      "errorCode": "BR-CO-13",
+      "message": "Invoice total amount without GST (BT-109) must equal the sum of line net amounts minus allowances plus charges",
+      "xpath": "/Invoice/cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount"
+    }
+  ]
+}</code></pre>
+                    </div>
+                </div>
+
+                <h4>Errors</h4>
+                <table class="docs-table">
+                    <thead><tr><th>Status</th><th>Cause</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="docs-status docs-status-4xx">400</span></td><td>The file is missing, unreadable, or not a well-formed XML document.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">401</span></td><td>Missing or invalid <code>X-API-Key</code>.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">429</span></td><td>Monthly validation allowance reached for this account.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Validate a batch (ZIP) -->
+            <section id="validate-bulk" class="docs-endpoint">
+                <div class="docs-endpoint-header">
+                    <span class="docs-method-badge docs-method-post">POST</span>
+                    <code class="docs-endpoint-path">/api/service/validation/bulk</code>
+                </div>
+                <h3>Validate a batch of invoices (ZIP)</h3>
+                <p>
+                    Validates every XML document inside a ZIP archive in one call and returns an aggregate
+                    summary plus a per-file breakdown, using the same result shape as
+                    <a href="#validate-invoice"><code>POST /invoice</code></a>, repeated for each file found in
+                    the archive. Non-XML entries are skipped rather than failing the whole batch.
+                </p>
+                <div class="docs-callout docs-callout-info">
+                    <i class="mdi mdi-information-outline"></i>
+                    <div>
+                        <strong>Limits</strong>
+                        <ul class="docs-callout-stats">
+                            <li class="docs-callout-stat">
+                                <span class="docs-callout-stat-label">Archive size</span>
+                                <span class="docs-callout-stat-value">15MB max</span>
+                            </li>
+                            <li class="docs-callout-stat">
+                                <span class="docs-callout-stat-label">Files per archive</span>
+                                <span class="docs-callout-stat-value">100 max</span>
+                            </li>
+                        </ul>
+                        <p>Archives outside either limit are rejected before any file is validated.</p>
+                    </div>
+                </div>
+
+                <h4>Parameters</h4>
+                <table class="docs-table docs-params-table">
+                    <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>file</code></td><td>form-data (file)</td><td>Yes</td><td>A ZIP archive containing one or more invoice/document XML files. Max 15MB, max 100 files.</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Request</h4>
+                <div class="docs-code-tabs" data-group="validate-bulk-req">
+                    <div class="docs-tab-bar">
+                        <div class="docs-tab-buttons">
+                            <button class="docs-tab-btn active" data-tab="curl">cURL</button>
+                            <button class="docs-tab-btn" data-tab="javascript">JavaScript</button>
+                            <button class="docs-tab-btn" data-tab="python">Python</button>
+                            <button class="docs-tab-btn" data-tab="java">Java</button>
+                        </div>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <div class="docs-tab-panel active" data-tab="curl">
+<pre><code data-lang="bash">curl -X POST <span th:text="${baseUrl}"></span>/api/service/validation/bulk \
+  -H "X-API-Key: ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+  -F "file=@invoices-2026-08.zip"</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="javascript">
+<pre><code data-lang="javascript">const form = new FormData();
+form.append('file', zipFileInput.files[0]);
+
+const response = await fetch('<span th:text="${baseUrl}"></span>/api/service/validation/bulk', {
+  method: 'POST',
+  headers: { 'X-API-Key': 'ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
+  body: form
+});
+
+const summary = await response.json();</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="python">
+<pre><code data-lang="python">import requests
+
+headers = {'X-API-Key': 'ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+with open('invoices-2026-08.zip', 'rb') as f:
+    response = requests.post(
+        '<span th:text="${baseUrl}"></span>/api/service/validation/bulk',
+        headers=headers,
+        files={'file': f}
+    )
+
+summary = response.json()</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="java">
+<pre><code data-lang="java">Path file = Path.of("invoices-2026-08.zip");
+String boundary = "MarinaLabsBoundary" + System.currentTimeMillis();
+
+ByteArrayOutputStream body = new ByteArrayOutputStream();
+body.write(("--" + boundary + "\r\n" +
+        "Content-Disposition: form-data; name=\"file\"; filename=\"" + file.getFileName() + "\"\r\n" +
+        "Content-Type: application/zip\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+body.write(Files.readAllBytes(file));
+body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+
+HttpClient client = HttpClient.newHttpClient();
+HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("<span th:text="${baseUrl}"></span>/api/service/validation/bulk"))
+        .header("X-API-Key", "ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+        .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+        .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+        .build();
+
+HttpResponse&lt;String&gt; response = client.send(request, HttpResponse.BodyHandlers.ofString());</code></pre>
+                    </div>
+                </div>
+
+                <h4>Response <span class="docs-status docs-status-2xx">200 OK</span></h4>
+                <table class="docs-table">
+                    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>totalFiles</code></td><td>integer</td><td>Number of files found inside the archive.</td></tr>
+                        <tr><td><code>processedFiles</code></td><td>integer</td><td>Number of files that were actually run through validation.</td></tr>
+                        <tr><td><code>validFiles</code></td><td>integer</td><td>Number of processed files that passed validation.</td></tr>
+                        <tr><td><code>invalidFiles</code></td><td>integer</td><td>Number of processed files that failed validation.</td></tr>
+                        <tr><td><code>skippedFiles</code></td><td>integer</td><td>Number of files skipped, e.g. non-XML entries in the archive.</td></tr>
+                        <tr><td><code>errorFiles</code></td><td>integer</td><td>Number of files that raised an unexpected error while processing.</td></tr>
+                        <tr><td><code>totalProcessingTimeMs</code></td><td>integer</td><td>Total server-side processing time for the whole archive, in milliseconds.</td></tr>
+                        <tr><td><code>results</code></td><td>array&lt;object&gt;</td><td>Per-file validation results, same shape as <a href="#validate-invoice">Validate a single invoice</a>'s response, in the order processed.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="docs-code-block">
+                    <div class="docs-code-block-bar">
+                        <span class="docs-code-lang">JSON</span>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <pre><code data-lang="json">{
+  "totalFiles": 3,
+  "processedFiles": 3,
+  "validFiles": 2,
+  "invalidFiles": 1,
+  "skippedFiles": 0,
+  "errorFiles": 0,
+  "totalProcessingTimeMs": 512,
+  "results": [
+    {
+      "filename": "invoice-001.xml",
+      "validationId": "1a2b3c4d-1111-4444-8888-abcdefabcdef",
+      "correlationId": null,
+      "documentType": "INVOICE",
+      "documentProfile": "PINT_SG_BILLING",
+      "result": "VALID",
+      "errorCount": 0,
+      "warningCount": 0,
+      "processingTimeMs": 171,
+      "errors": []
+    },
+    {
+      "filename": "invoice-002.xml",
+      "validationId": "2b3c4d5e-2222-4444-8888-abcdefabcdef",
+      "correlationId": null,
+      "documentType": "INVOICE",
+      "documentProfile": "PINT_SG_BILLING",
+      "result": "INVALID",
+      "errorCount": 1,
+      "warningCount": 0,
+      "processingTimeMs": 158,
+      "errors": [
+        {
+          "severity": "ERROR",
+          "category": "XML_SCHEMA",
+          "errorCode": "XSD-001",
+          "message": "Element 'cbc:IssueDate' is missing",
+          "xpath": "/Invoice/cbc:IssueDate"
+        }
+      ]
+    }
+  ]
+}</code></pre>
+                </div>
+
+                <h4>Errors</h4>
+                <table class="docs-table">
+                    <thead><tr><th>Status</th><th>Cause</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="docs-status docs-status-4xx">400</span></td><td>The uploaded file is missing, not a readable ZIP archive, or contains more than 100 files.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">401</span></td><td>Missing or invalid <code>X-API-Key</code>.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">413</span></td><td>The archive exceeds the 15MB size limit.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">429</span></td><td>Monthly validation allowance reached for this account.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Retrieve a validation result -->
+            <section id="validation-log" class="docs-endpoint">
+                <div class="docs-endpoint-header">
+                    <span class="docs-method-badge docs-method-get">GET</span>
+                    <code class="docs-endpoint-path">/api/service/validation/{validationId}/log</code>
+                </div>
+                <h3>Retrieve a validation result by ID</h3>
+                <p>
+                    Looks up a previously-run validation and returns its full detail, including the complete
+                    human-readable log, the same trace shown in the dashboard. Records can only be
+                    retrieved by the service key that created them.
+                </p>
+
+                <h4>Parameters</h4>
+                <table class="docs-table docs-params-table">
+                    <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>validationId</code></td><td>path (string)</td><td>Yes</td><td>Either the internal <code>validationId</code> UUID, or the caller-supplied <code>correlationId</code> (see <code>idType</code>).</td></tr>
+                        <tr><td><code>idType</code></td><td>query (string)</td><td>No</td><td>Which identifier <code>validationId</code> refers to: <code>id</code> (default) or <code>correlationId</code>.</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Request</h4>
+                <div class="docs-code-tabs" data-group="validation-log-req">
+                    <div class="docs-tab-bar">
+                        <div class="docs-tab-buttons">
+                            <button class="docs-tab-btn active" data-tab="curl">cURL</button>
+                            <button class="docs-tab-btn" data-tab="javascript">JavaScript</button>
+                            <button class="docs-tab-btn" data-tab="python">Python</button>
+                            <button class="docs-tab-btn" data-tab="java">Java</button>
+                        </div>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <div class="docs-tab-panel active" data-tab="curl">
+<pre><code data-lang="bash">curl <span th:text="${baseUrl}"></span>/api/service/validation/8f14e45f-ceea-467e-add8-3f4054942e28/log \
+  -H "X-API-Key: ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# ...or by your own correlationId:
+curl "<span th:text="${baseUrl}"></span>/api/service/validation/ORD-2026-00931/log?idType=correlationId" \
+  -H "X-API-Key: ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="javascript">
+<pre><code data-lang="javascript">const response = await fetch(
+  '<span th:text="${baseUrl}"></span>/api/service/validation/8f14e45f-ceea-467e-add8-3f4054942e28/log',
+  { headers: { 'X-API-Key': 'ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' } }
+);
+
+const log = await response.json();</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="python">
+<pre><code data-lang="python">import requests
+
+headers = {'X-API-Key': 'ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+response = requests.get(
+    '<span th:text="${baseUrl}"></span>/api/service/validation/8f14e45f-ceea-467e-add8-3f4054942e28/log',
+    headers=headers
+)
+
+log = response.json()</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="java">
+<pre><code data-lang="java">HttpClient client = HttpClient.newHttpClient();
+
+HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("<span th:text="${baseUrl}"></span>/api/service/validation/8f14e45f-ceea-467e-add8-3f4054942e28/log"))
+        .header("X-API-Key", "ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+        .GET()
+        .build();
+
+HttpResponse&lt;String&gt; response = client.send(request, HttpResponse.BodyHandlers.ofString());
+String log = response.body();</code></pre>
+                    </div>
+                </div>
+
+                <h4>Response <span class="docs-status docs-status-2xx">200 OK</span></h4>
+                <table class="docs-table">
+                    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>validationId</code></td><td>string (UUID)</td><td>Internal UUID of the validation.</td></tr>
+                        <tr><td><code>correlationId</code></td><td>string | null</td><td>Caller-supplied reference, if one was provided at validation time.</td></tr>
+                        <tr><td><code>fileName</code></td><td>string</td><td>Original filename as uploaded.</td></tr>
+                        <tr><td><code>result</code></td><td>string</td><td><code>VALID</code>, <code>INVALID</code>, or <code>ERROR</code>.</td></tr>
+                        <tr><td><code>processingTimeMs</code></td><td>integer</td><td>Server-side processing time, in milliseconds.</td></tr>
+                        <tr><td><code>log</code></td><td>string</td><td>Full, human-readable validation log, the same trace shown in the dashboard.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="docs-code-block">
+                    <div class="docs-code-block-bar">
+                        <span class="docs-code-lang">JSON</span>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <pre><code data-lang="json">{
+  "validationId": "8f14e45f-ceea-467e-add8-3f4054942e28",
+  "correlationId": "ORD-2026-00931",
+  "fileName": "invoice-2026-08.xml",
+  "result": "VALID",
+  "processingTimeMs": 184,
+  "log": "=== PEPPOL Validation Report ===\nDocument: invoice-2026-08.xml\nProfile: PINT_SG_BILLING (PINT SG Billing 1.1)\n\n[XML_SCHEMA]      PASSED\n[UBL_STRUCTURE]    PASSED\n[PEPPOL_RULES]     PASSED\n[SINGAPORE_RULES]  PASSED (1 warning)\n\n1 warning, 0 errors\nResult: VALID"
+}</code></pre>
+                </div>
+
+                <h4>Errors</h4>
+                <table class="docs-table">
+                    <thead><tr><th>Status</th><th>Cause</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="docs-status docs-status-4xx">400</span></td><td><code>idType</code> is not <code>id</code> or <code>correlationId</code>, or <code>validationId</code> is not a valid UUID for <code>idType=id</code>.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">401</span></td><td>Missing or invalid <code>X-API-Key</code>.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">404</span></td><td>No validation matches this ID for the authenticated account.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ============================================ -->
+            <!-- PDF GENERATION -->
+            <!-- ============================================ -->
+            <div class="docs-tag-divider">
+                <div class="docs-tag-icon"><i class="mdi mdi-file-pdf-box"></i></div>
+                <div>
+                    <h2>PDF Generation</h2>
+                    <p>Render a validated invoice document as a formatted, human-readable PDF.</p>
+                </div>
+            </div>
+
+            <section id="generate-pdf" class="docs-endpoint">
+                <div class="docs-endpoint-header">
+                    <span class="docs-method-badge docs-method-post">POST</span>
+                    <code class="docs-endpoint-path">/api/service/generate-pdf</code>
+                </div>
+                <h3>Convert an invoice to a human-readable PDF</h3>
+                <p>
+                    Renders a PEPPOL / InvoiceNow XML document into a formatted PDF suitable for archiving,
+                    emailing to a counterparty, or manual review. The document is not re-validated as part of
+                    this call; pass through whatever XML you already have.
+                </p>
+
+                <h4>Parameters</h4>
+                <table class="docs-table docs-params-table">
+                    <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>file</code></td><td>form-data (file)</td><td>Yes</td><td>The invoice/document XML file to convert.</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Request</h4>
+                <div class="docs-code-tabs" data-group="generate-pdf-req">
+                    <div class="docs-tab-bar">
+                        <div class="docs-tab-buttons">
+                            <button class="docs-tab-btn active" data-tab="curl">cURL</button>
+                            <button class="docs-tab-btn" data-tab="javascript">JavaScript</button>
+                            <button class="docs-tab-btn" data-tab="python">Python</button>
+                            <button class="docs-tab-btn" data-tab="java">Java</button>
+                        </div>
+                        <button class="docs-copy-btn" type="button" aria-label="Copy code"><i class="mdi mdi-content-copy"></i></button>
+                    </div>
+                    <div class="docs-tab-panel active" data-tab="curl">
+<pre><code data-lang="bash">curl -X POST <span th:text="${baseUrl}"></span>/api/service/generate-pdf \
+  -H "X-API-Key: ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+  -F "file=@invoice.xml" \
+  -o invoice.pdf</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="javascript">
+<pre><code data-lang="javascript">const form = new FormData();
+form.append('file', fileInput.files[0]);
+
+const response = await fetch('<span th:text="${baseUrl}"></span>/api/service/generate-pdf', {
+  method: 'POST',
+  headers: { 'X-API-Key': 'ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
+  body: form
+});
+
+const pdfBlob = await response.blob();
+const url = URL.createObjectURL(pdfBlob);
+window.open(url); // or trigger a download</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="python">
+<pre><code data-lang="python">import requests
+
+headers = {'X-API-Key': 'ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+with open('invoice.xml', 'rb') as f:
+    response = requests.post(
+        '<span th:text="${baseUrl}"></span>/api/service/generate-pdf',
+        headers=headers,
+        files={'file': f}
+    )
+
+with open('invoice.pdf', 'wb') as out:
+    out.write(response.content)</code></pre>
+                    </div>
+                    <div class="docs-tab-panel" data-tab="java">
+<pre><code data-lang="java">Path file = Path.of("invoice.xml");
+String boundary = "MarinaLabsBoundary" + System.currentTimeMillis();
+
+ByteArrayOutputStream body = new ByteArrayOutputStream();
+body.write(("--" + boundary + "\r\n" +
+        "Content-Disposition: form-data; name=\"file\"; filename=\"" + file.getFileName() + "\"\r\n" +
+        "Content-Type: application/xml\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+body.write(Files.readAllBytes(file));
+body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+
+HttpClient client = HttpClient.newHttpClient();
+HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("<span th:text="${baseUrl}"></span>/api/service/generate-pdf"))
+        .header("X-API-Key", "ml_svc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+        .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+        .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+        .build();
+
+HttpResponse&lt;Path&gt; response = client.send(request, HttpResponse.BodyHandlers.ofFile(Path.of("invoice.pdf")));</code></pre>
+                    </div>
+                </div>
+
+                <h4>Response <span class="docs-status docs-status-2xx">200 OK</span></h4>
+                <p>
+                    Returns the rendered file directly as <code>application/pdf</code> binary data;
+                    there is no JSON envelope on success.
+                </p>
+
+                <h4>Errors</h4>
+                <table class="docs-table">
+                    <thead><tr><th>Status</th><th>Cause</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="docs-status docs-status-4xx">400</span></td><td>The file is missing, unreadable, or could not be rendered (e.g. it fails PEPPOL validation).</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">401</span></td><td>Missing or invalid <code>X-API-Key</code>.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">413</span></td><td>The file exceeds the 15MB size limit.</td></tr>
+                        <tr><td><span class="docs-status docs-status-4xx">429</span></td><td>Monthly PDF conversion allowance reached for this account.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ============================================ -->
+            <!-- RESPONSE OBJECTS -->
+            <!-- ============================================ -->
+            <section id="objects" class="docs-section">
+                <h2>Response Objects</h2>
+                <p>Shared shapes referenced by more than one endpoint above.</p>
+
+                <h3>Error object</h3>
+                <p>A single rule violation or warning, found inside an <code>errors</code> array.</p>
+                <table class="docs-table">
+                    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>severity</code></td><td>string</td><td><code>ERROR</code>, <code>WARNING</code>, or <code>INFO</code>. Only <code>ERROR</code> affects the document's overall <code>result</code>.</td></tr>
+                        <tr><td><code>category</code></td><td>string</td><td>Which rule set raised the finding (see below).</td></tr>
+                        <tr><td><code>errorCode</code></td><td>string</td><td>Machine-readable rule identifier, e.g. <code>BR-CO-25</code>.</td></tr>
+                        <tr><td><code>message</code></td><td>string</td><td>Human-readable explanation of the finding.</td></tr>
+                        <tr><td><code>xpath</code></td><td>string | null</td><td>XPath into the source document pinpointing the offending element, when available.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="docs-enum-grid">
+                    <div class="docs-enum-card">
+                        <h5>Error <code>category</code> values</h5>
+                        <ul>
+                            <li><code>XML_SCHEMA</code>: invalid XML structure</li>
+                            <li><code>UBL_STRUCTURE</code>: invalid UBL format</li>
+                            <li><code>PEPPOL_RULES</code>: PEPPOL business rules</li>
+                            <li><code>SINGAPORE_RULES</code>: PINT-SG specific rules</li>
+                            <li><code>CORNER5_RULES</code>: IRAS InvoiceNow (Corner 5) requirements</li>
+                            <li><code>GST_VALIDATION</code>: GST registration number issues</li>
+                            <li><code>CALCULATION</code>: amount / total mismatches</li>
+                        </ul>
+                    </div>
+                    <div class="docs-enum-card">
+                        <h5><code>documentType</code> values</h5>
+                        <ul>
+                            <li><code>INVOICE</code></li>
+                            <li><code>CREDIT_NOTE</code></li>
+                            <li><code>ORDER</code></li>
+                            <li><code>ORDER_RESPONSE</code></li>
+                            <li><code>ORDER_CHANGE</code></li>
+                            <li><code>ORDER_CANCELLATION</code></li>
+                            <li><code>APPLICATION_RESPONSE</code></li>
+                            <li><code>UNKNOWN</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Error response</h3>
+                <p>Returned by every endpoint above whenever the HTTP status is not <code>2xx</code>.</p>
+                <table class="docs-table">
+                    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>message</code></td><td>string</td><td>Human-readable explanation of what went wrong.</td></tr>
+                        <tr><td><code>error</code></td><td>string</td><td>The HTTP status reason phrase, e.g. <code>"Bad Request"</code>.</td></tr>
+                        <tr><td><code>status</code></td><td>integer</td><td>The HTTP status code, duplicated in the body for convenience.</td></tr>
+                        <tr><td><code>timestamp</code></td><td>string</td><td>When the error occurred, in the server's local time.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ============================================ -->
+            <!-- CLOSING CTA -->
+            <!-- ============================================ -->
+            <div class="docs-cta">
+                <h2>Ready to integrate?</h2>
+                <p>Create a service key from the dashboard and make your first call in a couple of minutes.</p>
+                <div class="docs-cta-actions">
+                    <a th:if="${isAuthenticated}" th:href="@{/dashboard/api-keys}" class="btn btn-white btn-lg">Get a service key</a>
+                    <a th:unless="${isAuthenticated}" th:href="@{/register}" class="btn btn-white btn-lg">Get a service key</a>
+                    <a th:href="@{/swagger-ui/index.html}" target="_blank" rel="noopener" class="btn btn-outline-white btn-lg">Open Swagger</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</div>
+<script layout:fragment="scripts" th:src="@{/js/docs.js}"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+/* ============================================ */
+/* BULK VALIDATION MODAL */
+/* ============================================ */
+
+/* Modal Content for Bulk */
+.bulk-modal .validation-modal-content {
+    max-width: 900px;
+}
+
+/* Bulk Stats Grid */
+.bulk-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.bulk-stat-card {
+    background: linear-gradient(135deg, var(--bg-light) 0%, white 100%);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.bulk-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.bulk-stat-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.bulk-stat-icon i {
+    font-size: 28px;
+    position: relative;
+    z-index: 1;
+}
+
+.total-icon {
+    background: var(--accent-light);
+}
+
+.total-icon i {
+    color: var(--accent-color);
+}
+
+.valid-icon {
+    background: #D1FAE5;
+}
+
+.valid-icon i {
+    color: var(--success-color);
+}
+
+.invalid-icon {
+    background: #FEE2E2;
+}
+
+.invalid-icon i {
+    color: var(--error-color);
+}
+
+.skipped-icon {
+    background: #FEF3C7;
+}
+
+.skipped-icon i {
+    color: var(--warning-color);
+}
+
+.bulk-stat-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.bulk-stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+}
+
+.bulk-stat-value.valid-stat {
+    color: var(--success-color);
+}
+
+.bulk-stat-value.invalid-stat {
+    color: var(--error-color);
+}
+
+.bulk-stat-value.skipped-stat {
+    color: var(--warning-color);
+}
+
+.bulk-stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Bulk Info Section */
+.bulk-info-section {
+    background: var(--bg-light);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    justify-content: space-around;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.bulk-info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.bulk-info-item i {
+    font-size: 20px;
+    color: var(--accent-color);
+}
+
+.bulk-info-item strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* Bulk Call to Action */
+.bulk-cta {
+    background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent-color) 0%, var(--accent-color) 2px, transparent 2px),
+                linear-gradient(135deg, var(--bg-light) 0%, white 100%);
+    border: 2px solid var(--accent-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.bulk-cta::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+}
+
+.bulk-cta-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--accent-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.bulk-cta-icon i {
+    font-size: 30px;
+    color: white;
+}
+
+.bulk-cta-content {
+    flex: 1;
+}
+
+.bulk-cta-content h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 6px;
+}
+
+.bulk-cta-content p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .bulk-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bulk-info-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .bulk-cta {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .bulk-stat-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .bulk-stat-icon i {
+        font-size: 24px;
+    }
+
+    .bulk-stat-value {
+        font-size: 28px;
+    }
+}
+
+/* Animation for modal entrance */
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.bulk-modal .validation-modal-content {
+    animation: modalSlideIn 0.3s ease-out;
+}

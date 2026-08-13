@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/dashboard-layout}">
+  <head>
+    <title>Validations - MarinaLabs</title>
+  </head>
+  <body>
+    <main layout:fragment="content">
+      <div class="validations-container">
+        <!-- Page Header -->
+        <div class="page-header-card">
+          <div class="page-header-main">
+            <div class="page-header-icon page-header-icon-validation">
+              <i class="mdi mdi-file-check-outline"></i>
+            </div>
+            <div>
+              <h1 class="page-title">Validation History</h1>
+              <p class="page-subtitle">View and manage your invoice validation results</p>
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="triggerNewValidation()">
+            <i class="mdi mdi-file-plus-outline"></i>
+            New Validation
+          </button>
+        </div>
+
+        <!-- Filters, stats, table & pagination - swapped in place by htmx on page/filter change -->
+        <div id="validations-content" th:fragment="validationsContent">
+        <!-- Filters & Search -->
+        <div class="validations-filters">
+          <div class="search-box">
+            <i class="mdi mdi-magnify"></i>
+            <input type="text" placeholder="Search by reference/correlation ID..." id="searchInput" th:value="${searchFilter}" hx-preserve="true" />
+          </div>
+
+          <div class="filter-group">
+            <select class="filter-select" id="resultFilter" th:attr="data-current=${resultFilter}">
+              <option value="">All Results</option>
+              <option value="VALID" th:selected="${resultFilter == 'VALID'}">Valid Only</option>
+              <option value="INVALID" th:selected="${resultFilter == 'INVALID'}">Invalid Only</option>
+              <option value="ERROR" th:selected="${resultFilter == 'ERROR'}">Errors Only</option>
+            </select>
+
+            <select class="filter-select" id="dateFilter">
+              <option value="7" th:selected="${daysFilter == 7}">Last 7 days</option>
+              <option value="30" th:selected="${daysFilter == 30}">Last 30 days</option>
+              <option value="90" th:selected="${daysFilter == 90}">Last 90 days</option>
+              <option value="365" th:selected="${daysFilter == 365}">Last year</option>
+            </select>
+
+            <button class="btn btn-secondary btn-icon-only" onclick="refreshValidations(this)" title="Refresh">
+              <i class="mdi mdi-refresh"></i>
+            </button>
+
+            <button class="btn btn-secondary btn-icon-only" onclick="clearFilters()" title="Clear Filters">
+              <i class="mdi mdi-filter-off"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Summary Bar -->
+        <div class="validations-stats-bar">
+          <div class="stat-item">
+            <span class="stat-count" th:text="${validationStats.totalValidations}">0</span>
+            <span class="stat-text">Total Validations</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-count stat-count-success" th:text="${validationStats.validCount}">0</span>
+            <span class="stat-text">Valid</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-count stat-count-error" th:text="${validationStats.invalidCount}">0</span>
+            <span class="stat-text">Invalid</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-count stat-count-warning" th:text="${validationStats.errorCount}">0</span>
+            <span class="stat-text">Errors</span>
+          </div>
+        </div>
+
+        <!-- Validations Table -->
+        <div class="validations-table-container">
+          <table class="validations-table" th:if="${!#lists.isEmpty(validations)}">
+            <thead>
+              <tr>
+                <th>Validation ID</th>
+                <th>Type</th>
+                <th>Result</th>
+                <th>Issues</th>
+                <th>Size</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="validation : ${validations}" th:attr="data-result=${validation.result}" class="validation-row">
+                <!-- Validation ID -->
+                <td>
+                  <div class="invoice-cell">
+                    <i class="mdi mdi-file-document-outline"></i>
+                    <div>
+                      <code class="validation-id" th:text="${validation.id}"></code>
+                      <div class="text-muted" style="font-size: 12px;" th:if="${validation.correlationId != null and !validation.correlationId.isEmpty()}" th:text="${'Ref: ' + validation.correlationId}"></div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Invoice Type -->
+                <td>
+                  <span th:text="${validation.invoiceType ?: 'Unknown'}">Invoice</span>
+                </td>
+
+                <!-- Result Status -->
+                <td>
+                  <span
+                    class="status-badge"
+                    th:classappend="${validation.result.toString() == 'VALID' ? 'status-success' :
+                                               (validation.result.toString() == 'INVALID' ? 'status-error' : 'status-warning')}"
+                    th:text="${validation.result}"
+                    >Valid</span
+                  >
+                </td>
+
+                <!-- Issues Count -->
+                <td>
+                  <div class="issues-cell">
+                    <span class="count-badge count-error" th:if="${validation.errorCount > 0}" th:text="${validation.errorCount + ' errors'}">2 errors</span>
+                    <span class="count-badge count-warning" th:if="${validation.warningCount > 0}" th:text="${validation.warningCount + ' warnings'}">1 warning</span>
+                    <span class="text-muted" th:if="${validation.errorCount == 0 && validation.warningCount == 0}">None</span>
+                  </div>
+                </td>
+
+                <!-- File Size -->
+                <td>
+                  <span
+                    th:if="${validation.fileSizeBytes != null}"
+                    th:text="${validation.fileSizeBytes < 1024 ? validation.fileSizeBytes + ' B' :
+                                       (validation.fileSizeBytes < 1048576 ? #numbers.formatDecimal(validation.fileSizeBytes / 1024.0, 1, 1) + ' KB' :
+                                       #numbers.formatDecimal(validation.fileSizeBytes / 1048576.0, 1, 1) + ' MB')}"
+                  >
+                    12.5 KB
+                  </span>
+                  <span class="text-muted" th:if="${validation.fileSizeBytes == null}">-</span>
+                </td>
+
+                <!-- Date -->
+                <td>
+                  <span class="date-text" th:text="${#temporals.format(validation.createdAt, 'MMM dd, yyyy HH:mm')}"></span>
+                </td>
+
+                <!-- Processing Time -->
+                <td>
+                  <span class="time-badge" th:if="${validation.processingTimeMs != null}">
+                    <i class="mdi mdi-clock-outline"></i>
+                    <span th:text="${validation.processingTimeMs + 'ms'}"></span>
+                  </span>
+                  <span class="text-muted" th:if="${validation.processingTimeMs == null}">-</span>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon view-details-btn" th:attr="data-validation-id=${validation.id}" title="View Details">
+                      <i class="mdi mdi-file-document-outline"></i>
+                    </button>
+                    <button class="btn-icon view-log-btn" th:attr="data-validation-id=${validation.id}" title="View Log">
+                      <i class="mdi mdi-code-tags"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Empty State -->
+          <div class="empty-state" th:if="${#lists.isEmpty(validations)}">
+            <i class="mdi mdi-file-document-outline"></i>
+            <h3 th:text="${resultFilter != '' || searchFilter != '' ? 'No matching validations' : 'No validations yet'}">No validations yet</h3>
+            <p th:text="${resultFilter != '' || searchFilter != '' ? 'Try adjusting your filters or search terms' : 'Start by uploading your first invoice for validation'}">Start by uploading your first invoice for validation</p>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${page.totalPages > 1}">
+          <button class="pagination-btn" th:disabled="${page.first}" th:onclick="|navigateToPage(${page.number - 1})|">
+            <i class="mdi mdi-chevron-left"></i>
+          </button>
+
+          <span class="pagination-info">
+            Page <span th:text="${page.number + 1}">1</span> of
+            <span th:text="${page.totalPages}">1</span>
+          </span>
+
+          <button class="pagination-btn" th:disabled="${page.last}" th:onclick="|navigateToPage(${page.number + 1})|">
+            <i class="mdi mdi-chevron-right"></i>
+          </button>
+        </div>
+        </div>
+      </div>
+
+      <!-- Hidden file input for new validation - accepts a single XML invoice or a ZIP batch -->
+      <input type="file" id="newValidationFileInput" accept=".xml,.zip" style="display: none" />
+
+      <!-- Include Validation Log Modal Fragment -->
+      <div th:replace="~{fragments/modal/validation-log-modal :: validationLogModal}"></div>
+
+      <!-- Include Validation Detail Modal -->
+      <div th:replace="~{fragments/modal/validation-detail-modal :: validationDetailModal}"></div>
+
+      <!-- Include Bulk Validation Modal -->
+      <div th:replace="~{fragments/modal/bulk-validation-modal :: bulkValidationModal}"></div>
+
+      <!-- JavaScript -->
+      <script th:inline="javascript">
+        // Get CSRF token
+        const csrfToken = /*[[${_csrf.token}]]*/ "";
+        const csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+
+        // Builds the validations URL from the live state of the filter controls (never cached,
+        // since the controls themselves get replaced/updated on every htmx swap)
+        function buildValidationsUrl(pageNumber) {
+          const days = document.getElementById("dateFilter").value;
+          const result = document.getElementById("resultFilter").value;
+          const search = document.getElementById("searchInput").value.trim();
+
+          const params = new URLSearchParams();
+          params.set("page", pageNumber);
+          params.set("days", days);
+          if (result) params.set("result", result);
+          if (search) params.set("search", search);
+          return `/dashboard/validations?${params.toString()}`;
+        }
+
+        // Swaps in just the filters/stats/table/pagination fragment instead of a full page navigation
+        function loadValidations(url) {
+          htmx.ajax("GET", url, {
+            target: "#validations-content",
+            swap: "outerHTML",
+            push: url,
+          });
+        }
+
+        function navigateToPage(pageNumber) {
+          loadValidations(buildValidationsUrl(pageNumber));
+        }
+
+        function clearFilters() {
+          document.getElementById("searchInput").value = "";
+          loadValidations("/dashboard/validations");
+        }
+
+        // Manually re-fetches the current page/filters, e.g. to pick up validations that
+        // landed via another session/integration since the page was last loaded
+        function refreshValidations(button) {
+          const icon = button.querySelector("i");
+          if (icon) icon.classList.add("mdi-spin");
+
+          const currentPage = new URLSearchParams(window.location.search).get("page") || 0;
+          loadValidations(buildValidationsUrl(currentPage));
+        }
+
+        // Re-fetches the current page/filters - called after a new validation is uploaded
+        window.refreshValidationsAfterUpload = function () {
+          loadValidations(buildValidationsUrl(0));
+        };
+
+        // The date/result selects and table rows are replaced on every swap, so their listeners
+        // need to be reattached each time. The search input has hx-preserve, so it's the same DOM
+        // node for the page's lifetime and is only bound once.
+        function bindSearchInput() {
+          const searchInput = document.getElementById("searchInput");
+          let searchTimeout;
+          searchInput.addEventListener("input", function () {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+              loadValidations(buildValidationsUrl(0));
+            }, 500); // 500ms debounce for typing
+          });
+        }
+
+        function bindFilterSelects() {
+          document.getElementById("dateFilter").addEventListener("change", function () {
+            loadValidations(buildValidationsUrl(0));
+          });
+
+          document.getElementById("resultFilter").addEventListener("change", function () {
+            loadValidations(buildValidationsUrl(0));
+          });
+        }
+
+        function bindViewDetailButtons() {
+          document.querySelectorAll(".view-details-btn").forEach((btn) => {
+            btn.addEventListener("click", async function (e) {
+              e.preventDefault();
+              const validationId = this.getAttribute("data-validation-id");
+              await loadValidationDetail(validationId);
+            });
+          });
+        }
+
+        // main.js's initCustomDropdowns() (run once on DOMContentLoaded) hides the raw <select>
+        // elements via CSS and builds a styled .custom-select widget next to each one. That widget
+        // is plain DOM, not server-rendered markup, so it's lost whenever the fragment swap brings
+        // in fresh <select> nodes - without rebuilding it here the filter selects are just the
+        // (CSS-hidden) native <select>, i.e. they appear to vanish.
+        function reinitFilterDropdowns() {
+          document.querySelectorAll(".filter-select").forEach(function (select) {
+            createCustomDropdown(select);
+          });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+          bindSearchInput();
+          bindFilterSelects();
+          bindViewDetailButtons();
+        });
+
+        // Re-bind controls that were replaced by the swapped-in fragment.
+        // This page only ever swaps #validations-content, so no need to check the event target.
+        document.body.addEventListener("htmx:afterSwap", function () {
+          bindFilterSelects();
+          bindViewDetailButtons();
+          reinitFilterDropdowns();
+          if (typeof window.bindViewLogButtons === "function") {
+            window.bindViewLogButtons();
+          }
+        });
+
+        function triggerNewValidation() {
+          document.getElementById("newValidationFileInput").click();
+        }
+
+        // New validation file upload handler - routes to the single or bulk
+        // endpoint based on the file extension, and shows the matching result modal
+        document.getElementById("newValidationFileInput").addEventListener("change", async function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const filename = file.name.toLowerCase();
+
+          if (filename.endsWith(".xml")) {
+            await handleFileUpload(file);
+          } else if (filename.endsWith(".zip")) {
+            await handleBulkUpload(file);
+          } else {
+            alert("Please upload an XML or ZIP file");
+          }
+
+          e.target.value = "";
+        });
+
+        async function handleFileUpload(file) {
+          const loadingOverlay = showLoadingOverlay("Validating document...");
+
+          const formData = new FormData();
+          formData.append("file", file);
+
+          try {
+            const headers = {};
+            if (csrfToken && csrfHeader) {
+              headers[csrfHeader] = csrfToken;
+            }
+
+            const response = await fetch("/dashboard/validate", {
+              method: "POST",
+              headers: headers,
+              body: formData,
+            });
+
+            const data = await response.json();
+
+            hideLoadingOverlay(loadingOverlay);
+
+            if (!response.ok) {
+              alert(data.message || "Validation failed");
+              return;
+            }
+
+            // Show validation detail modal
+            showValidationDetailModal(data);
+
+            // Set flag to reload on modal close
+            window.shouldReloadAfterModalClose = true;
+          } catch (error) {
+            hideLoadingOverlay(loadingOverlay);
+            console.error("Validation error:", error);
+            alert("An unexpected error occurred. Please try again.");
+          }
+        }
+
+        async function handleBulkUpload(file) {
+          const loadingOverlay = showLoadingOverlay("Processing bulk validation...");
+
+          const formData = new FormData();
+          formData.append("file", file);
+
+          try {
+            const headers = {};
+            if (csrfToken && csrfHeader) {
+              headers[csrfHeader] = csrfToken;
+            }
+
+            const response = await fetch("/dashboard/validate/bulk", {
+              method: "POST",
+              headers: headers,
+              body: formData,
+            });
+
+            const data = await response.json();
+
+            hideLoadingOverlay(loadingOverlay);
+
+            if (!response.ok) {
+              alert(data.message || "Bulk validation failed");
+              return;
+            }
+
+            // Show bulk validation result modal
+            showBulkValidationModal(data);
+
+            // Set flag to reload on modal close
+            window.shouldReloadAfterModalClose = true;
+          } catch (error) {
+            hideLoadingOverlay(loadingOverlay);
+            console.error("Bulk validation error:", error);
+            alert("An unexpected error occurred. Please try again.");
+          }
+        }
+
+        async function loadValidationDetail(validationId) {
+          const loadingOverlay = showLoadingOverlay("Loading validation details...");
+
+          try {
+            const response = await fetch(`/dashboard/validations/${validationId}`);
+
+            hideLoadingOverlay(loadingOverlay);
+
+            if (!response.ok) {
+              alert("Failed to load validation details");
+              return;
+            }
+
+            const data = await response.json();
+            showValidationDetailModal(data);
+          } catch (error) {
+            hideLoadingOverlay(loadingOverlay);
+            console.error("Error loading validation details:", error);
+            alert("Failed to load validation details. Please try again.");
+          }
+        }
+
+        function showLoadingOverlay(message) {
+          const overlay = document.createElement("div");
+          overlay.className = "loading-overlay";
+          overlay.innerHTML = `
+            <div class="loading-content">
+                <i class="mdi mdi-loading mdi-spin"></i>
+                <p>${message}</p>
+            </div>
+        `;
+          document.body.appendChild(overlay);
+          return overlay;
+        }
+
+        function hideLoadingOverlay(overlay) {
+          if (overlay && overlay.parentNode) {
+            overlay.parentNode.removeChild(overlay);
+          }
+        }
+      </script>
+
+      <!-- Include Validation Log Modal Script Fragment -->
+      <script th:replace="~{fragments/modal/validation-log-modal :: validationLogModalScript}"></script>
+
+      <!-- Include Validation Detail Modal Script -->
+      <script th:replace="~{fragments/modal/validation-detail-modal :: validationDetailModalScript}"></script>
+
+      <!-- Include Bulk Validation Modal Script -->
+      <script th:replace="~{fragments/modal/bulk-validation-modal :: bulkValidationModalScript}"></script>
+    </main>
+  </body>
+</html>

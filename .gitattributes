@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+/mvnw text eol=lf
+*.cmd text eol=crlf
+
+# Third-party Peppol/InvoiceNow artifacts (XSD, Schematron, XSLT) from peppolguide.sg
+# - exclude from GitHub language statistics
+src/main/resources/validation/** linguist-vendored
+src/main/resources/stylesheets/** linguist-vendored

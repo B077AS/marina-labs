@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <title>Validation Fragments</title>
+  </head>
+  <body>
+    <!-- Validation Log Modal Fragment -->
+    <div th:fragment="validationLogModal" id="logModal" class="log-modal">
+      <div class="log-modal-content">
+        <div class="log-modal-header">
+          <div>
+            <h2 class="log-modal-title">Validation Log</h2>
+            <p class="log-modal-subtitle" id="logModalSubtitle">Loading...</p>
+          </div>
+          <button class="log-modal-close" id="closeModal">
+            <i class="mdi mdi-close"></i>
+          </button>
+        </div>
+
+        <div class="log-modal-body" id="logModalBody">
+          <div class="log-loader">
+            <i class="mdi mdi-loading mdi-spin"></i>
+            <p>Loading validation log...</p>
+          </div>
+        </div>
+
+        <div class="log-modal-footer">
+          <button class="btn btn-secondary" id="copyLogBtn">
+            <i class="mdi mdi-content-copy"></i>
+            Copy Log
+          </button>
+          <button class="btn btn-primary" id="closeModalBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation Log Modal Script Fragment -->
+    <script th:fragment="validationLogModalScript">
+      // Exposed globally so pages that swap the table (e.g. htmx partial updates) can
+      // re-bind the view-log buttons after fresh rows replace the ones these listeners were on.
+      function bindViewLogButtons() {
+        document.querySelectorAll(".view-log-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const validationId = this.getAttribute("data-validation-id");
+            openLogModal(validationId);
+          });
+        });
+      }
+      window.bindViewLogButtons = bindViewLogButtons;
+
+      function openLogModal(validationId) {
+        const modal = document.getElementById("logModal");
+        modal.style.display = "flex";
+        const modalBody = document.getElementById("logModalBody");
+        const modalSubtitle = document.getElementById("logModalSubtitle");
+
+        // Show loader
+        modalBody.innerHTML = `
+                <div class="log-loader">
+                    <i class="mdi mdi-loading mdi-spin"></i>
+                    <p>Loading validation log...</p>
+                </div>
+            `;
+
+        // Fetch log from dashboard endpoint (uses session auth)
+        // For API access with JWT, use: /api/invoice/${validationId}/log
+        fetch(`/dashboard/validations/${validationId}/log`)
+          .then((response) => {
+            if (!response.ok) throw new Error("Failed to load log");
+            return response.json();
+          })
+          .then((data) => {
+            modalSubtitle.textContent = `${data.fileName} • ${data.result} • ${data.processingTimeMs}ms`;
+            displayLog(data.log, data.result);
+          })
+          .catch((error) => {
+            modalBody.innerHTML = `
+                        <div class="log-error">
+                            <i class="mdi mdi-alert-circle"></i>
+                            <p>Failed to load validation log</p>
+                            <small>${error.message}</small>
+                        </div>
+                    `;
+          });
+      }
+
+      function displayLog(logText, result) {
+        const modalBody = document.getElementById("logModalBody");
+
+        if (!logText || logText === "No log available") {
+          modalBody.innerHTML = `
+                    <div class="log-empty">
+                        <i class="mdi mdi-file-document-outline"></i>
+                        <p>No log available for this validation</p>
+                    </div>
+                `;
+          return;
+        }
+
+        const lines = logText.split("\n");
+        let html = '<div class="log-content">';
+
+        lines.forEach((line) => {
+          const logClass = getLogLineClass(line);
+          html += `<div class="log-line ${logClass}">${escapeHtml(line)}</div>`;
+        });
+
+        html += "</div>";
+        modalBody.innerHTML = html;
+      }
+
+      function getLogLineClass(line) {
+        if (line.includes("ERROR") || line.includes("INVALID")) return "log-error";
+        if (line.includes("WARNING")) return "log-warning";
+        if (line.includes("SUCCESS") || line.includes("VALID") || line.includes("passed")) return "log-success";
+        if (line.includes("Starting") || line.includes("completed")) return "log-info";
+        return "";
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("logModal");
+        const closeModal = document.getElementById("closeModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const copyLogBtn = document.getElementById("copyLogBtn");
+
+        bindViewLogButtons();
+
+        // Close modal
+        closeModal.addEventListener("click", () => (modal.style.display = "none"));
+        closeModalBtn.addEventListener("click", () => (modal.style.display = "none"));
+
+        // Close on outside click
+        window.addEventListener("click", (e) => {
+          if (e.target === modal) modal.style.display = "none";
+        });
+
+        // Copy log
+        copyLogBtn.addEventListener("click", function () {
+          const logContent = document.querySelector(".log-content");
+          if (logContent) {
+            const text = logContent.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+              const icon = this.querySelector("i");
+              const originalClass = icon.className;
+              icon.className = "mdi mdi-check";
+              this.textContent = "Copied!";
+              this.prepend(icon);
+
+              setTimeout(() => {
+                icon.className = originalClass;
+                this.innerHTML = '<i class="mdi mdi-content-copy"></i> Copy Log';
+              }, 2000);
+            });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

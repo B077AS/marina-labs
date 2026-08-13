@@ -1,0 +1,366 @@
+/* ============================================ */
+/* VALIDATIONS PAGE STYLES */
+/* ============================================ */
+
+.validations-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+/* Filters & Search */
+.validations-filters {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 16px;
+}
+
+.validation-id {
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+    background: var(--bg-lighter);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text-secondary);
+}
+
+.search-box {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-box i {
+    position: absolute;
+    left: 16px;
+    font-size: 20px;
+    color: var(--text-secondary);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 16px 12px 48px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.filter-group {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-icon-only {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon-only:hover {
+    transform: none;
+}
+
+/* Stats Summary Bar - extends base styles from dashboard.css */
+.validations-stats-bar {
+	background: linear-gradient(to bottom, #ffffff, #fafafa);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-lg);
+	padding: 24px;
+	margin-bottom: 24px;
+	display: flex;
+	justify-content: space-around;
+	gap: 32px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+/* Validations Table */
+.validations-table-container {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.validations-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.validations-table thead {
+    background: var(--bg-light);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.validations-table th {
+    padding: 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.validations-table tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.2s;
+}
+
+.validations-table tbody tr:hover {
+    background: var(--bg-lighter);
+}
+
+.validations-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.validations-table td {
+    padding: 16px;
+    font-size: 14px;
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+/* Table Cell Styles */
+.invoice-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.invoice-cell i {
+    color: var(--text-secondary);
+    font-size: 18px;
+}
+
+.text-truncate {
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+
+.amount-text {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.issues-cell {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* Source Badge */
+.source-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.source-api {
+    background: #EFF6FF;
+    color: #3B82F6;
+}
+
+.source-web {
+    background: #F3E8FF;
+    color: #9333EA;
+}
+
+/* Time Badge */
+.time-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: var(--bg-lighter);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.time-badge i {
+    font-size: 14px;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.action-buttons .btn-icon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.action-buttons .btn-icon:hover {
+    background: var(--accent-light);
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+/* Empty State */
+.validations-table-container .empty-state {
+    padding: 80px 24px;
+    text-align: center;
+}
+
+.validations-table-container .empty-state i {
+    font-size: 80px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.validations-table-container .empty-state h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.validations-table-container .empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    font-size: 15px;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.pagination-btn {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-primary);
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background: var(--accent-light);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.pagination-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pagination-info {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 1400px) {
+    .validations-table {
+        font-size: 13px;
+    }
+    
+    .validations-table th,
+    .validations-table td {
+        padding: 12px;
+    }
+    
+    .text-truncate {
+        max-width: 140px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .validations-filters {
+        flex-direction: column;
+    }
+    
+    .filter-group {
+        flex-wrap: wrap;
+    }
+    
+    /* Hide less important columns on smaller screens */
+    .validations-table th:nth-child(3),
+    .validations-table td:nth-child(3),
+    .validations-table th:nth-child(4),
+    .validations-table td:nth-child(4),
+    .validations-table th:nth-child(9),
+    .validations-table td:nth-child(9) {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .validations-container {
+        padding: 24px 16px;
+    }
+    
+    .validations-stats-bar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+    
+    /* Stack table for mobile */
+    .validations-table-container {
+        overflow-x: auto;
+    }
+    
+    .validations-table {
+        min-width: 800px;
+    }
+    
+    /* Hide more columns on mobile */
+    .validations-table th:nth-child(7),
+    .validations-table td:nth-child(7) {
+        display: none;
+    }
+}

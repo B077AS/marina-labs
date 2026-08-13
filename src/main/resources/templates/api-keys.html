@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/dashboard-layout}">
+  <head>
+    <title>API Keys - MarinaLabs</title>
+  </head>
+  <body>
+    <main layout:fragment="content">
+      <div class="api-keys-container">
+        <!-- Page Header -->
+        <div class="page-header-card">
+          <div class="page-header-main">
+            <div class="page-header-icon page-header-icon-service">
+              <i class="mdi mdi-key-variant"></i>
+            </div>
+            <div>
+              <h1 class="page-title">API Keys</h1>
+              <p class="page-subtitle">Manage your service API keys</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-outline" onclick="showCreateKeyModal()">
+              <i class="mdi mdi-key-plus"></i>
+              Create New Key
+            </button>
+          </div>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="info-banner">
+          <div class="info-banner-icon">
+            <i class="mdi mdi-information-outline"></i>
+          </div>
+          <div class="info-banner-content">
+            <strong>API Keys for Programmatic Access</strong>
+            <p>Use service keys (<code>ml_svc_*</code>) for invoice validation and conversion endpoints.</p>
+          </div>
+        </div>
+
+        <!-- Stats Summary Bar -->
+        <div class="api-keys-stats-bar">
+          <div class="stat-item">
+            <span class="stat-count" th:text="${unlimitedKeys ? '∞' : maxServiceKeys}">5</span>
+            <span class="stat-text">Total Available</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-count stat-count-active" id="statTotalActive" th:text="${activeKeysCount}">0</span>
+            <span class="stat-text">Total Active</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-count stat-count-warning" id="statTotalUnused" th:text="${unlimitedKeys ? '∞' : unusedKeysCount}">5</span>
+            <span class="stat-text">Total Unused</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-count" id="statTotalInactive" th:text="${inactiveKeysCount}">0</span>
+            <span class="stat-text">Total Inactive</span>
+          </div>
+        </div>
+
+        <!-- Keys Section -->
+        <div class="keys-section-tabbed">
+          <div class="keys-table-container">
+            <table class="keys-table" th:if="${!#lists.isEmpty(serviceKeys)}">
+              <thead>
+                <tr>
+                  <th>Key Preview</th>
+                  <th>Key Name</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Last Used</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="key : ${serviceKeys}" class="key-row" th:classappend="${!key.isActive ? 'key-row-inactive' : ''}" th:attr="data-key-id=${key.id}">
+                  <!-- Key Preview (now first) -->
+                  <td>
+                    <code class="key-preview" th:text="${key.keyPrefix}">ml_svc_a3f7b2c1</code>
+                  </td>
+
+                  <!-- Key Name (now second) -->
+                  <td>
+                    <div class="key-name-cell">
+                      <span th:text="${key.keyName}">Production ERP</span>
+                    </div>
+                  </td>
+
+                  <!-- Status -->
+                  <td>
+                    <span class="status-badge" th:classappend="${key.isActive ? 'status-success' : 'status-inactive'}" th:text="${key.isActive ? 'Active' : 'Revoked'}">Active</span>
+                  </td>
+
+                  <!-- Created -->
+                  <td>
+                    <span class="date-text" th:text="${#temporals.format(key.createdAt, 'MMM dd, yyyy')}">Jan 15, 2024</span>
+                  </td>
+
+                  <!-- Last Used -->
+                  <td>
+                    <span class="date-text" th:if="${key.lastUsedAt != null}" th:text="${#temporals.format(key.lastUsedAt, 'MMM dd, yyyy')}">Jan 16, 2024</span>
+                    <span class="text-muted" th:if="${key.lastUsedAt == null}">Never</span>
+                  </td>
+
+                  <!-- Actions -->
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-icon btn-danger" th:if="${key.isActive}" th:attr="data-key-id=${key.id}, data-key-name=${key.keyName}" onclick="confirmRevokeKey(this)" title="Revoke Key">
+                        <i class="mdi mdi-delete-outline"></i>
+                      </button>
+                      <span class="text-muted" th:if="${!key.isActive}">
+                        <i class="mdi mdi-lock"></i>
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Empty State -->
+            <div class="empty-state" th:if="${#lists.isEmpty(serviceKeys)}">
+              <i class="mdi mdi-key-outline"></i>
+              <h3>No service keys yet</h3>
+              <p>Create your first service API key to start integrating with your ERP system</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Include Create Key Modal -->
+      <div th:replace="~{fragments/modal/create-key-modal :: createKeyModal}"></div>
+
+      <!-- Include Key Created Modal -->
+      <div th:replace="~{fragments/modal/key-created-modal :: keyCreatedModal}"></div>
+
+      <!-- Include Revoke Confirmation Modal -->
+      <div th:replace="~{fragments/modal/revoke-key-modal :: revokeKeyModal}"></div>
+
+      <!-- JavaScript -->
+      <script th:inline="javascript">
+        // Get CSRF token
+        const csrfToken = /*[[${_csrf.token}]]*/ "";
+        const csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+        const maxServiceKeys = /*[[${maxServiceKeys}]]*/ 5;
+        const serviceKeysCount = /*[[${serviceKeysCount}]]*/ 0;
+        const unlimitedKeys = /*[[${unlimitedKeys}]]*/ false;
+
+        function showLoadingOverlay(message) {
+          const overlay = document.createElement("div");
+          overlay.className = "loading-overlay";
+          overlay.innerHTML = `
+            <div class="loading-content">
+                <i class="mdi mdi-loading mdi-spin"></i>
+                <p>${message}</p>
+            </div>
+        `;
+          document.body.appendChild(overlay);
+          return overlay;
+        }
+
+        function hideLoadingOverlay(overlay) {
+          if (overlay && overlay.parentNode) {
+            overlay.parentNode.removeChild(overlay);
+          }
+        }
+
+        async function revokeKey(keyId, keyName) {
+          const loadingOverlay = showLoadingOverlay("Revoking API key...");
+
+          try {
+            const headers = {
+              "Content-Type": "application/json",
+            };
+            if (csrfToken && csrfHeader) {
+              headers[csrfHeader] = csrfToken;
+            }
+
+            const response = await fetch(`/api/keys/${keyId}`, {
+              method: "DELETE",
+              headers: headers,
+            });
+
+            hideLoadingOverlay(loadingOverlay);
+
+            if (!response.ok) {
+              const error = await response.json();
+              alert(error.message || "Failed to revoke API key");
+              return;
+            }
+
+            // Show success message
+            showSuccessMessage(`API key "${keyName}" has been revoked successfully`);
+
+            // Update the row and stats bar in place instead of reloading the page
+            markKeyRowRevoked(keyId);
+          } catch (error) {
+            hideLoadingOverlay(loadingOverlay);
+            console.error("Error revoking API key:", error);
+            alert("Failed to revoke API key. Please try again.");
+          }
+        }
+
+        function markKeyRowRevoked(keyId) {
+          const row = document.querySelector(`tr[data-key-id="${keyId}"]`);
+          if (!row) return;
+
+          row.classList.add("key-row-inactive");
+
+          const statusBadge = row.querySelector(".status-badge");
+          if (statusBadge) {
+            statusBadge.classList.remove("status-success");
+            statusBadge.classList.add("status-inactive");
+            statusBadge.textContent = "Revoked";
+          }
+
+          const actionsCell = row.querySelector(".action-buttons");
+          if (actionsCell) {
+            actionsCell.innerHTML = `<span class="text-muted"><i class="mdi mdi-lock"></i></span>`;
+          }
+
+          // Keep the stats bar counts consistent with the row change
+          const activeEl = document.getElementById("statTotalActive");
+          const inactiveEl = document.getElementById("statTotalInactive");
+          const unusedEl = document.getElementById("statTotalUnused");
+
+          const activeCount = Math.max(0, parseInt(activeEl.textContent, 10) - 1);
+          activeEl.textContent = activeCount;
+          inactiveEl.textContent = parseInt(inactiveEl.textContent, 10) + 1;
+          if (!unlimitedKeys) {
+            unusedEl.textContent = parseInt(unusedEl.textContent, 10) + 1;
+          }
+        }
+
+        function showSuccessMessage(message) {
+          const successDiv = document.createElement("div");
+          successDiv.className = "success-toast";
+          successDiv.innerHTML = `
+            <i class="mdi mdi-check-circle"></i>
+            <span>${message}</span>
+        `;
+          document.body.appendChild(successDiv);
+
+          setTimeout(() => {
+            successDiv.classList.add("show");
+          }, 100);
+
+          setTimeout(() => {
+            successDiv.classList.remove("show");
+            setTimeout(() => {
+              document.body.removeChild(successDiv);
+            }, 300);
+          }, 3000);
+        }
+      </script>
+
+      <!-- Include Modal Scripts -->
+      <script th:replace="~{fragments/modal/create-key-modal :: createKeyModalScript}"></script>
+      <script th:replace="~{fragments/modal/key-created-modal :: keyCreatedModalScript}"></script>
+      <script th:replace="~{fragments/modal/revoke-key-modal :: revokeKeyModalScript}"></script>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'MarinaLabs'">MarinaLabs</title>
+    <!--  <link rel="stylesheet" href="https://cdn.materialdesignicons.com/7.4.47/css/materialdesignicons.min.css"> -->
+    <link rel="stylesheet" th:href="@{/css/icons.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}" />
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/components.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+    <th:block layout:fragment="styles"></th:block>
+</head>
+<body>
+<main layout:fragment="content"></main>
+<script th:src="@{/js/main.js}"></script>
+<th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout}">
+<head>
+    <title>MarinaLabs</title>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/home-validation-modal.css}">
+</head>
+<body>
+<main layout:fragment="content">
+    <!-- Hero Section -->
+    <section class="hero">
+        <!-- Decorative background layers -->
+        <div class="hero-bg-grid"></div>
+
+        <div class="hero-content">
+            <!-- Hero Text -->
+            <div class="hero-text">
+                <span class="hero-kicker">Built for Singapore's IRAS InvoiceNow Mandate</span>
+
+                <h1 class="hero-title">Validate Your PEPPOL<br>Invoices Before IRAS Does</h1>
+
+                <p class="hero-description">
+                    Test and validate your InvoiceNow XML files against Singapore PINT-SG standards.
+                    Catch errors before submission and avoid costly penalties.
+                </p>
+
+                <div class="hero-standards">
+                    <span class="hero-standard-pill"><i class="mdi mdi-check-decagram"></i> PINT-SG</span>
+                    <span class="hero-standard-pill"><i class="mdi mdi-check-decagram"></i> PEPPOL BIS 3.0</span>
+                    <span class="hero-standard-pill"><i class="mdi mdi-check-decagram"></i> IRAS Corner 5</span>
+                </div>
+
+                <div class="hero-actions">
+                    <a th:href="@{/register}" class="btn btn-primary btn-lg">Get Started</a>
+                    <a th:href="@{/docs}" class="btn btn-secondary btn-lg">See How It Works</a>
+                </div>
+
+                <div class="flex gap-lg" style="margin-top: 24px;">
+                    <span class="text-sm"><i class="mdi mdi-check"></i> No credit card required</span>
+                </div>
+            </div>
+
+            <!-- Hero Demo -->
+            <div class="hero-demo-wrapper">
+                <div class="hero-demo">
+                    <!-- Windows-style title bar -->
+                    <div class="hero-demo-chrome">
+                        <div class="hero-demo-titlebar-left">
+                            <i class="mdi mdi-file-xml-box"></i>
+                            <span>invoice.xml - MarinaLabs Validator</span>
+                        </div>
+                        <div class="hero-demo-winctrls">
+                            <span class="winctrl"><i class="mdi mdi-minus"></i></span>
+                            <span class="winctrl"><i class="mdi mdi-checkbox-blank-outline"></i></span>
+                            <span class="winctrl winctrl-close"><i class="mdi mdi-close"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="hero-demo-body">
+                        <h3 style="margin-bottom: 16px;">Quick Validation</h3>
+                        <p class="text-md" style="margin-bottom: 24px;">
+                            Upload your UBL XML file and get instant validation results
+                        </p>
+
+                        <div class="upload-area">
+                            <span class="upload-icon"><i class="mdi mdi-file-document-outline"></i></span>
+                            <span class="upload-text">Drop your XML file here or click to browse</span>
+                            <span class="text-sm">Supports UBL 2.1 Invoice and Credit Note</span>
+                        </div>
+
+                        <!-- Show remaining validations for anonymous users -->
+                        <div th:if="${!isAuthenticated}" style="margin-top: 16px; text-align: center;">
+                            <span class="text-sm text-muted">
+                                <i class="mdi mdi-information-outline"></i>
+                                <span th:text="${remainingValidations + ' / ' + maxValidations + ' validations left today without an account'}">
+                                    5 / 5 validations left today without an account
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="features-header">
+                <h2 class="heading-md">Everything You Need to Stay Compliant</h2>
+                <p class="text-lg">
+                    Comprehensive validation tools designed specifically for Singapore's InvoiceNow requirements
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="mdi mdi-magnify"></i></div>
+                    <h3 class="feature-title">PINT-SG Validation</h3>
+                    <p class="feature-description">
+                        Full validation against Singapore's PEPPOL International (PINT-SG) specifications and business rules
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="mdi mdi-check-circle"></i></div>
+                    <h3 class="feature-title">Corner 5 Compliance</h3>
+                    <p class="feature-description">
+                        Ensure your invoices meet IRAS Corner 5 requirements before submission
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="mdi mdi-rocket-launch"></i></div>
+                    <h3 class="feature-title">Instant Results</h3>
+                    <p class="feature-description">
+                        Get detailed validation reports in seconds with specific error codes and fixes
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="mdi mdi-chart-bar"></i></div>
+                    <h3 class="feature-title">Batch Processing</h3>
+                    <p class="feature-description">
+                        Validate hundreds of invoices at once with detailed reporting
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="mdi mdi-api"></i></div>
+                    <h3 class="feature-title">API Access</h3>
+                    <p class="feature-description">
+                        Integrate validation into your workflow with our RESTful API
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="cta-content">
+            <h2 class="cta-title">Ready to Ensure IRAS Compliance?</h2>
+            <p class="cta-description">
+                Join Singapore businesses using MarinaLabs to validate invoices and avoid penalties
+            </p>
+
+            <div class="cta-actions">
+                <a th:href="@{/register}" class="btn btn-white btn-lg">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Include Validation Modals -->
+    <div th:replace="~{fragments/modal/home-validation-modal :: anonymousResultModal}"></div>
+    <div th:replace="~{fragments/modal/home-validation-modal :: rateLimitModal}"></div>
+    <div th:replace="~{fragments/modal/home-validation-modal :: authenticatedResultModal}"></div>
+
+    <!-- Include Validation Modals Script -->
+    <script th:replace="~{fragments/modal/home-validation-modal :: validationModalsScript}"></script>
+</main>
+</body>
+</html>
